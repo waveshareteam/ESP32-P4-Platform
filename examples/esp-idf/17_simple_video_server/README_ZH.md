@@ -12,9 +12,11 @@
 
 ## 怎么运行
 
-使用[仓库首页](../../../README_ZH.md)列出的 ESP-IDF 版本，在本目录运行以下命令。在 menuconfig 中配置摄像头和网络；修改前端时请按[前端说明](frontend/README_ZH.md)重新生成资源。
+在[指定的 ESP-IDF 环境](../../../README_ZH.md)中运行以下命令，其他型号请将 NANO 替换为[对应板名](../../../docs/ESP32P4_REVISION_CONFIG_ZH.md)。在 menuconfig 中配置摄像头和网络；修改前端时请按[前端说明](frontend/README_ZH.md)重新生成资源。
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor
@@ -26,4 +28,4 @@ idf.py build flash monitor
 
 ## 常见问题
 
-frontend/gzipped 会嵌入固件，必须随工程保留；请按实际板卡和摄像头调整默认的 Function-EV-Board 配置。
+请保留会嵌入固件的 `frontend/gzipped` 文件。Waveshare ESP32-P4 Platform 摄像头配置使用所选板卡的 SCCB 引脚。

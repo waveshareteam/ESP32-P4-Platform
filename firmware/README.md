@@ -25,7 +25,7 @@ The `20261125` images use **115200 baud (8N1)** on the board’s USB-to-UART por
 
 ## Build from source
 
-See [Factory source and build options](../examples/factory/README.md) for source details and build examples. In `examples/factory/`, combine `sdkconfig.defaults`, `sdkconfig.rev3_x.defaults`, the board defaults under `config/` from the table above, and the panel defaults below in that order:
+In `examples/factory/`, select a [board](../docs/ESP32P4_REVISION_CONFIG.md) with `idf.py bmgr -b`. The project loads the matching factory settings. Follow the [build example](../examples/factory/README.md) to select the chip revision and panel.
 
 | Panel | Resolution | Final defaults file |
 | --- | --- | --- |

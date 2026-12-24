@@ -12,9 +12,11 @@
 
 ## 怎么运行
 
-使用[仓库首页](../../../README_ZH.md)列出的 ESP-IDF 版本，在本目录运行以下命令。选择音乐或回放模式，并配置音量、麦克风增益和匹配的 BSP 或编解码器通路。
+在[指定的 ESP-IDF 环境](../../../README_ZH.md)中运行以下命令，其他型号请将 NANO 替换为[对应板名](../../../docs/ESP32P4_REVISION_CONFIG_ZH.md)。在 menuconfig 中选择音乐或回放模式，并配置音量和麦克风增益。
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor
@@ -26,4 +28,4 @@ idf.py build flash monitor
 
 ## 常见问题
 
-麦克风回放仅在非 BSP 配置下可选；工程需要保留 canon.pcm 文件。
+如需麦克风回放，请关闭 **Use the standard board audio buses** 以切换到 I2C0 和 I2S0，再选择 **echo**。请保留工程中的 `canon.pcm`。

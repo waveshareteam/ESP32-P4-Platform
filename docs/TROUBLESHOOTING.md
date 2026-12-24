@@ -22,6 +22,8 @@ Most examples in this repository target ESP32-P4. From the example directory,
 run:
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 ```
 
@@ -51,6 +53,8 @@ through a VS Code plugin workflow. Use an ESP-IDF terminal first:
 
 ```bash
 cd examples/esp-idf/10_wifistation
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build
@@ -112,7 +116,7 @@ settings.
 
 ### Display is blank
 
-- Confirm the selected panel and `CURRENT_SCREEN` or BSP configuration.
+- Confirm the selected panel and `CURRENT_SCREEN` or the ESP-IDF **ESP32-P4 DSI accessory** settings.
 - Confirm PSRAM is enabled.
 - Check backlight control first, then panel init logs.
 - Start with a simple color bar or Arduino `HelloWorld` before LVGL demos.

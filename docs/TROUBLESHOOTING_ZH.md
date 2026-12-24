@@ -19,6 +19,8 @@ idf.py --version
 本仓库中的大多数示例目标芯片是 ESP32-P4。请在示例目录中运行：
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 ```
 
@@ -41,6 +43,8 @@ sdkconfig、build 目录和二进制文件彼此独立。重新构建前请参�
 
 ```bash
 cd examples/esp-idf/10_wifistation
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build
@@ -98,7 +102,7 @@ idf.py -p PORT flash monitor
 
 ### 显示屏空白
 
-- 确认已选择正确的 panel 和 `CURRENT_SCREEN` 或 BSP 配置。
+- 确认已选择正确的 panel 和 `CURRENT_SCREEN` 或 ESP-IDF 的 **ESP32-P4 DSI accessory** 配置。
 - 确认已启用 PSRAM。
 - 先检查 backlight control，再查看 panel init 日志。
 - 在运行 LVGL demo 之前，先从简单 color bar 或 Arduino `HelloWorld` 开始。

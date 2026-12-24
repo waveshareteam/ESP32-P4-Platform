@@ -4,7 +4,7 @@
 
 ## What It Does
 
-Initialize the display through the Waveshare BSP and enable the hardware color-bar generator.
+Initialize the display through ESP Board Manager and enable the hardware color-bar generator.
 
 ## Hardware Required
 
@@ -12,9 +12,11 @@ An ESP32-P4 board, a compatible DSI display and a USB data cable.
 
 ## How to Run
 
-Use an ESP-IDF version from the [repository README](../../../README.md) and run these commands in this directory. Select the connected LCD under Board Support Package(ESP32-P4).
+In the [ESP-IDF environment](../../../README.md), run these commands here for NANO or substitute your [board name](../../../docs/ESP32P4_REVISION_CONFIG.md). Select the connected LCD under **ESP32-P4 DSI accessory**.
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor
@@ -26,4 +28,4 @@ The backlight turns on and the LCD displays vertical color bars.
 
 ## Troubleshooting
 
-Select the actual panel in BSP configuration before using the color-bar test.
+Select the actual panel under **ESP32-P4 DSI accessory** before using the color-bar test.

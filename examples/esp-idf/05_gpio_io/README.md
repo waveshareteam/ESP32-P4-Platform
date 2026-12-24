@@ -12,9 +12,11 @@ An ESP32-P4 board, a USB data cable and an optional jumper between the configure
 
 ## How to Run
 
-Use an ESP-IDF version from the [repository README](../../../README.md) and run these commands in this directory. Select unused input and output GPIOs in Example Configuration.
+In the [ESP-IDF environment](../../../README.md), run these commands here for NANO or substitute your [board name](../../../docs/ESP32P4_REVISION_CONFIG.md). Select unused input and output GPIOs in Example Configuration.
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor

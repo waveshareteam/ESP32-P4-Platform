@@ -12,9 +12,11 @@ An ESP32-P4 board and a USB data cable; no external peripheral is required.
 
 ## How to Run
 
-Use an ESP-IDF version from the [repository README](../../../README.md) and run these commands in this directory.
+In the [ESP-IDF environment](../../../README.md), run these commands here for NANO or substitute your [board name](../../../docs/ESP32P4_REVISION_CONFIG.md).
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py build flash monitor
 ```

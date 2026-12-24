@@ -13,8 +13,10 @@ First-party ESP32-P4 examples use the following constraints:
 
 | Component | Constraint | Scope and reason |
 | --- | --- | --- |
-| `waveshare/esp32_p4_platform` | `2.0.1` | Exact board BSP version for examples 12, 13, 14, 16, and 18; update deliberately and validate the configured ESP-IDF version |
-| `lvgl/lvgl` | `>=9.3,<9.6` | ESP32-P4 examples 12, 13, 14 and 16 on ESP-IDF 6.1: BSP 2.0.1 uses the 0.6.x adapter, whose legacy headers fail with LVGL 9.6 under IDF 6; remove the cap after adopting a BSP adapter that supports the new headers |
+| `waveshare/waveshare_boards` | `0.4.1` | Board definitions for all 20 ESP-IDF examples and the factory project. See [board selection](ESP32P4_REVISION_CONFIG.md) |
+| `espressif/esp_lvgl_adapter` | `0.6.4` | LVGL display, touch and task locking |
+| `lvgl/lvgl` | `>=9.3,<9.6` | Examples 14, 16 and Brookesia. Example 18 and the factory UI further constrain this to `9.4.*`. The adapter requires pre-9.6 headers |
+| `espressif/esp_codec_dev` | `^2.0.0-beta4` | Matches the Board Manager audio API. Enabling only the ES8311 backend keeps the original PCM in example 12’s 1 MiB app partition |
 | `esp_new_jpeg` | `1.0.2` | Exact JPEG helper version in example 17, avoiding an unbounded major-version change |
 | `esp_video` | `>=2.2,<3.0` | Compatible 2.x API used by examples 16 and 17 and the factory camera |
 | `chmorgan/esp-audio-player` | `^1.1.0` | Factory audio and the LVGL demo: declares the split I2S driver dependency required by IDF 6 |
@@ -36,19 +38,16 @@ generated output:
 | --- | --- |
 | `examples/esp-idf/09_sdmmc/components/sd_card` | SD-card example helper and test I/O glue owned by example 09 |
 | `examples/esp-idf/11_ethernetbasic/components/ethernet_init` | Local Ethernet initialization helper; example 15 reuses it with `override_path` |
-| `examples/esp-idf/12_I2SCodec` | No local support component; calls the managed `waveshare/esp32_p4_platform` and `esp_codec_dev` components directly |
+| `config/p4_board`, `config/p4_display`, `config/p4_lvgl` | Audio, DSI accessory and LVGL integration. Examples 12 and 13 do not link LVGL |
 | `examples/esp-idf/14_lvgl_demo_v9/components/lvgl_demo_support` | Product glue for the LVGL demo, including display behavior and local helpers where applicable |
 | `examples/esp-idf/17_simple_video_server/components/example_video_common` | Shared video initialization/JPEG helper with target-conditional sources |
 | `examples/esp-idf/18_esp_brookesia_phone/components` | Vendored Brookesia application stack used by the phone demo, including local override paths |
 | `examples/factory/components/factory_ui` | Shared LVGL portrait views; the dark-card and blue-control style follows the [Knob factory UI](https://github.com/waveshareteam/ESP32-P4-Knob-Touch-AMOLED-1.75/tree/7671170de4f5fe04ae9c9a9273f6b6119eb7fb0b/examples/factory), with rectangular 720 x 1280 and 800 x 1280 layouts |
 | `examples/factory/components/json` | Bridges Brookesia's json dependency to the managed IDF 6 cJSON component |
 
-The former local BSP copies are removed. Reusable board support comes
-from the online `waveshare/esp32_p4_platform` `2.0.1` managed component;
-`lvgl_demo_support` and `product_support` remain local product glue, not a
-replacement BSP. Keep such glue local until it has a stable public API,
-independent tests, versioned release ownership, and more than one repository
-consumer.
+`idf.py bmgr` records the selection in `components/gen_bmgr_codes/`. At configure time, the [selection script](../config/select_board.py) reads the corresponding released board definition and runs the ESP Board Manager generator for the devices the project uses. The build compiles the output in `p4/components/gen_bmgr_codes/` under the build directory.
+
+The application retains its chip revision, partition layout, memory clock and panel settings. These can differ from the full board defaults. When switching boards, select the new board and use a separate build directory and sdkconfig. Template v1 starts with NANO. Its factory job generates the original 32 MB WIFI6 configuration.
 
 ## CI Coverage Boundary
 

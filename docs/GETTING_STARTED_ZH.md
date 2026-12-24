@@ -21,8 +21,12 @@
 3. 克隆本仓库。
 4. 构建 board check 示例：
 
+以下命令适用于 NANO。其他型号参见[选板和修订版指南](ESP32P4_REVISION_CONFIG_ZH.md)。
+
 ```bash
 cd examples/esp-idf/00_board_check
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py build
 ```

@@ -12,13 +12,15 @@
 
 ## 怎么运行
 
-使用 [product.json](../../.github/product.json) 中指定的 ESP-IDF 版本，按[板卡和屏幕选择配置](../../firmware/README_ZH.md#从源码构建)。下例面向搭配 7-DSI-TOUCH-A 的 Module-DEV-KIT。
+在工程目录中按[板名表](../../docs/ESP32P4_REVISION_CONFIG_ZH.md)选板，工程自动加载对应的网络、音频、SD 和 Flash 参数。下例为搭配 7-DSI-TOUCH-A 的 Module-DEV-KIT，其他屏幕请参考[屏幕配置](../../firmware/README_ZH.md#从源码构建)。
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py -B build-module-7 \
   -D 'SDKCONFIG=build-module-7/sdkconfig' \
-  -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.rev3_x.defaults;config/wifi-eth-16.defaults;config/lcd-7-a.defaults' \
-  build
+  -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.rev3_x.defaults;config/lcd-7-a.defaults' \
+  set-target esp32p4 build
 ```
 
 ## 预期现象

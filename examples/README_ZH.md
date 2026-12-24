@@ -10,8 +10,12 @@ sketch。
 [esp-idf](esp-idf/) 下的每个目录都是独立 ESP-IDF 工程。除非示例 README
 另有说明，请在所选示例目录中运行 ESP-IDF 命令。
 
+以下命令适用于 NANO。其他型号参见[选板和修订版指南](../docs/ESP32P4_REVISION_CONFIG_ZH.md)。
+
 ```bash
 cd examples/esp-idf/00_board_check
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py build
 idf.py -p PORT flash monitor
@@ -43,7 +47,7 @@ ESP32-P4 量产 v3.x 芯片和更早的 pre-v3 芯片需要不同构建 profile�
 | [11_ethernetbasic](esp-idf/11_ethernetbasic/) | Ethernet | 检查 menuconfig 中的 PHY 设置 |
 | [12_I2SCodec](esp-idf/12_I2SCodec/) | I2S audio codec | 包含音频示例数据 |
 | [13_Displaycolorbar](esp-idf/13_Displaycolorbar/) | 显示色条 | 适合 LCD bring-up |
-| [14_lvgl_demo_v9](esp-idf/14_lvgl_demo_v9/) | LVGL v9 | 使用托管 LVGL/BSP 组件 |
+| [14_lvgl_demo_v9](esp-idf/14_lvgl_demo_v9/) | LVGL v9 | 使用 LVGL 9 和 ESP Board Manager |
 | [15_eth2ap](esp-idf/15_eth2ap/) | Ethernet 转 AP | 需要两条网络路径 |
 | [16_video_lcd_display](esp-idf/16_video_lcd_display/) | 摄像头视频输出到显示屏 | 请先阅读示例 README |
 | [17_simple_video_server](esp-idf/17_simple_video_server/) | HTTP 视频服务器 | 包含前端资源 |

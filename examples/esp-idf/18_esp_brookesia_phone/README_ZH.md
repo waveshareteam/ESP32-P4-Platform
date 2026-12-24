@@ -4,7 +4,7 @@
 
 ## 功能
 
-在微雪显示 BSP 上运行 ESP-Brookesia 手机界面和已注册应用。
+在所选 DSI 屏幕上运行 ESP-Brookesia 手机界面和已注册应用。
 
 ## 硬件需求
 
@@ -12,9 +12,11 @@
 
 ## 怎么运行
 
-使用[仓库首页](../../../README_ZH.md)列出的 ESP-IDF 版本，在本目录运行以下命令。在 menuconfig 中选择连接的 LCD 并核对 ESP-Brookesia 选项。
+在[指定的 ESP-IDF 环境](../../../README_ZH.md)中运行以下命令，其他型号请将 NANO 替换为[对应板名](../../../docs/ESP32P4_REVISION_CONFIG_ZH.md)。在 menuconfig 中选择连接的 LCD 并核对 ESP-Brookesia 选项。
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor
@@ -26,4 +28,4 @@ idf.py build flash monitor
 
 ## 常见问题
 
-默认屏幕为 7 英寸竖屏；请在 BSP 菜单选择实际 LCD，并保持显示缓冲配置一致。
+默认屏幕为 7-DSI-TOUCH-A。请在 **ESP32-P4 DSI accessory** 中选择实际 LCD，并保持显示缓冲配置一致。

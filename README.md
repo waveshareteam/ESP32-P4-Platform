@@ -66,7 +66,7 @@ This repository provides ESP-IDF and Arduino examples plus factory-demo source f
 | Memory | 16 MB or 32 MB Flash and 32 MB PSRAM, depending on the board; see each board's official specifications |
 | Networking | Ethernet and ESP32-C6 remote Wi-Fi, depending on the board |
 | Display and camera | Compatible MIPI-DSI displays and MIPI-CSI cameras, as required by each example |
-| Board support | Managed `waveshare/esp32_p4_platform` component for ESP-IDF; bundled libraries for Arduino |
+| Board support | ESP Board Manager with `waveshare/waveshare_boards` 0.4.1 for ESP-IDF, bundled libraries for Arduino |
 
 
 ## 📦 Quick Start
@@ -74,7 +74,7 @@ This repository provides ESP-IDF and Arduino examples plus factory-demo source f
 Start with [00_board_check](examples/esp-idf/00_board_check/) and follow its README to build, flash and inspect the serial log.
 
 1. Install a framework version from the table below and clone this repository.
-2. Select the silicon profile using the [revision guide](docs/ESP32P4_REVISION_CONFIG.md); v3.x is the default.
+2. For ESP-IDF, select your [board and chip revision](docs/ESP32P4_REVISION_CONFIG.md) before building. The examples default to v3.x silicon.
 3. Open an example and follow its README to configure the actual peripherals and run it.
 
 When example firmware has been published, download its `*-combined.zip` from the [latest release](https://github.com/waveshareteam/ESP32-P4-Platform/releases/latest), extract it and follow the included README. Factory-demo source is in [examples/factory](examples/factory/).

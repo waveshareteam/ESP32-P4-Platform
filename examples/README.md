@@ -11,8 +11,12 @@ Each directory under [esp-idf](esp-idf/) is a standalone ESP-IDF project. Run
 ESP-IDF commands from inside the selected example directory unless the example
 README says otherwise.
 
+This example uses NANO. For other models, see the [board and revision guide](../docs/ESP32P4_REVISION_CONFIG.md).
+
 ```bash
 cd examples/esp-idf/00_board_check
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py build
 idf.py -p PORT flash monitor
@@ -47,7 +51,7 @@ using a C6 Wi-Fi coprocessor, also read
 | [11_ethernetbasic](esp-idf/11_ethernetbasic/) | Ethernet | Check PHY settings in menuconfig |
 | [12_I2SCodec](esp-idf/12_I2SCodec/) | I2S audio codec | Includes audio sample data |
 | [13_Displaycolorbar](esp-idf/13_Displaycolorbar/) | Display color bar | Useful for LCD bring-up |
-| [14_lvgl_demo_v9](esp-idf/14_lvgl_demo_v9/) | LVGL v9 | Uses managed LVGL/BSP components |
+| [14_lvgl_demo_v9](esp-idf/14_lvgl_demo_v9/) | LVGL v9 | Uses LVGL 9 and ESP Board Manager |
 | [15_eth2ap](esp-idf/15_eth2ap/) | Ethernet to AP | Requires both network paths |
 | [16_video_lcd_display](esp-idf/16_video_lcd_display/) | Camera video to display | See the example README first |
 | [17_simple_video_server](esp-idf/17_simple_video_server/) | HTTP video server | Includes frontend assets |

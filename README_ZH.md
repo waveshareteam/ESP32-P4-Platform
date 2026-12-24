@@ -66,7 +66,7 @@
 | 存储器 | 随板型配备 16 MB 或 32 MB Flash、32 MB PSRAM，容量见各板卡官方规格 |
 | 网络 | 依板型提供以太网、ESP32-C6 远程 Wi-Fi |
 | 显示与摄像头 | 兼容的 MIPI-DSI 显示屏、MIPI-CSI 摄像头，按示例选配 |
-| 板级支持 | ESP-IDF 使用托管组件 `waveshare/esp32_p4_platform`；Arduino 使用随仓库提供的库 |
+| 板级支持 | ESP-IDF 使用 ESP Board Manager 和 `waveshare/waveshare_boards` 0.4.1，Arduino 使用随仓库提供的库 |
 
 
 ## 📦 快速开始
@@ -74,7 +74,7 @@
 首次使用请从 [00_board_check](examples/esp-idf/00_board_check/README_ZH.md) 开始，按示例 README 构建、烧录和查看日志。
 
 1. 安装下表列出的开发框架并克隆本仓库。
-2. 按[修订版本指南](docs/ESP32P4_REVISION_CONFIG_ZH.md)选择芯片配置；默认使用 v3.x。
+2. 使用 ESP-IDF 时，请先选择[板卡和芯片修订版](docs/ESP32P4_REVISION_CONFIG_ZH.md)。示例默认使用 v3.x。
 3. 打开所需示例，按其 README 配置实际外设并运行。
 
 已发布的示例固件可从[最新版本](https://github.com/waveshareteam/ESP32-P4-Platform/releases/latest)下载 `*-combined.zip`，解压后按包内 README 烧录。出厂演示源码位于 [examples/factory](examples/factory/README_ZH.md)。

@@ -24,8 +24,12 @@ example.
 3. Clone this repository.
 4. Build the board check example:
 
+This example uses NANO. For other models, see the [board and revision guide](ESP32P4_REVISION_CONFIG.md).
+
 ```bash
 cd examples/esp-idf/00_board_check
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py build
 ```

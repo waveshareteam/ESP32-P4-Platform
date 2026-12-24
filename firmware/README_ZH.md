@@ -25,7 +25,7 @@
 
 ## 从源码构建
 
-源码及构建示例见[出厂工程构建说明](../examples/factory/README_ZH.md)。在 `examples/factory/` 目录下，按顺序组合 `sdkconfig.defaults`、`sdkconfig.rev3_x.defaults`、`config/` 下对应的板卡配置以及下表中的屏幕配置：
+在 `examples/factory/` 下按[板名表](../docs/ESP32P4_REVISION_CONFIG_ZH.md)运行 `idf.py bmgr -b` 选板，工程自动加载对应的出厂配置。按[构建示例](../examples/factory/README_ZH.md)指定芯片修订版和屏幕配置。
 
 | 屏幕 | 分辨率 | 最后追加的配置 |
 | --- | --- | --- |

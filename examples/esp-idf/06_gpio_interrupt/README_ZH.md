@@ -12,9 +12,11 @@ ESP32-P4 开发板、USB 数据线，以及连接到配置输入的按键或跳�
 
 ## 怎么运行
 
-使用[仓库首页](../../../README_ZH.md)列出的 ESP-IDF 版本，在本目录运行以下命令。在 Example Configuration 中选择输入 GPIO 和消抖时间。
+在[指定的 ESP-IDF 环境](../../../README_ZH.md)中运行以下命令，其他型号请将 NANO 替换为[对应板名](../../../docs/ESP32P4_REVISION_CONFIG_ZH.md)。在 Example Configuration 中选择输入 GPIO 和消抖时间。
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor
