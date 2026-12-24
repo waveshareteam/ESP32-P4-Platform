@@ -14,6 +14,19 @@
     <a href="examples/arduino/examples/">🔧 Arduino</a> &middot;
     <a href="https://docs.waveshare.net/ESP32-P4/">📖 文档</a>
   </p>
+  <p>
+    <img src="docs/images/esp32-p4-nano.jpg" alt="ESP32-P4-Platform 示例使用的微雪 ESP32-P4-NANO 开发板" width="500"><br>
+    本平台支持八款开发板，ESP-IDF 示例默认选用图中的 <strong>ESP32-P4-NANO</strong>。
+  </p>
+</div>
+
+---
+
+## ✨ 概述
+
+本仓库提供微雪 ESP32-P4 系列的 ESP-IDF 和 Arduino 示例及出厂演示源码，涵盖基础外设、网络、音频、显示、触摸和摄像头。请按实际型号查看下方指南，核对板载功能和所需配件。
+
+<div align="center">
 <table>
   <tr>
     <td align="center" width="25%">
@@ -53,12 +66,6 @@
   </tr>
 </table>
 </div>
-
----
-
-## ✨ 概述
-
-本仓库为微雪 ESP32-P4 系列开发板提供 ESP-IDF、Arduino 示例和出厂演示源码，涵盖基础外设、网络、音频、显示、触摸和摄像头。请按上方板卡资料选择实际硬件及配件。
 
 | 功能 | 器件或接口 |
 | --- | --- |

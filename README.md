@@ -14,6 +14,19 @@
     <a href="examples/arduino/examples/">🔧 Arduino</a> &middot;
     <a href="https://docs.waveshare.com/ESP32-P4">📖 Documentation</a>
   </p>
+  <p>
+    <img src="docs/images/esp32-p4-nano.jpg" alt="Waveshare ESP32-P4-NANO development board for ESP32-P4-Platform" width="500"><br>
+    The platform supports eight boards. ESP-IDF examples default to the <strong>ESP32-P4-NANO</strong> shown here.
+  </p>
+</div>
+
+---
+
+## ✨ Overview
+
+The ESP-IDF examples, Arduino sketches and factory demo cover basic peripherals, networking, audio, displays, touch and cameras. Use the guide for your model below to check onboard features and required accessories.
+
+<div align="center">
 <table>
   <tr>
     <td align="center" width="25%">
@@ -53,12 +66,6 @@
   </tr>
 </table>
 </div>
-
----
-
-## ✨ Overview
-
-This repository provides ESP-IDF and Arduino examples plus factory-demo source for the Waveshare ESP32-P4 board family, covering basic peripherals, networking, audio, displays, touch and cameras. Select the actual board and accessories using the product guides above.
 
 | Feature | Device / interface |
 | --- | --- |
