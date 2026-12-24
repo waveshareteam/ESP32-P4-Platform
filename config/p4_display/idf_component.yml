@@ -1,0 +1,8 @@
+dependencies:
+  espressif/esp_lcd_touch_gt911: "1.2.1"
+  espressif/esp_lcd_ek79007: "^2.0.2~1"
+  espressif/esp_lcd_st7701: "^2.0.0"
+  waveshare/esp_lcd_hx8394: "^2.0.0"
+  waveshare/esp_lcd_ili9881c: "^2.0.0"
+  waveshare/esp_lcd_jd9365: "^2.0.0"
+  waveshare/esp_lcd_ota7290b: "^2.0.0"

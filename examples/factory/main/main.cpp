@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: CC0-1.0
  */
 
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include "esp_brookesia.hpp"
 #include "boost/thread.hpp"
 #ifdef ESP_UTILS_LOG_TAG
@@ -64,7 +64,7 @@ extern "C" void app_main(void)
     }
     ESP_ERROR_CHECK(err);
 
-    ESP_ERROR_CHECK(bsp_spiffs_mount());
+    ESP_ERROR_CHECK(esp_board_manager_init_device_by_name("fs_spiffs"));
     ESP_LOGI(ESP_UTILS_LOG_TAG, "SPIFFS mount successfully");
 
 #if CONFIG_FACTORY_ENABLE_AUDIO
@@ -79,34 +79,27 @@ extern "C" void app_main(void)
 
     ESP_UTILS_LOGI("Display ESP-Brookesia phone demo");
 
-    bsp_display_cfg_t cfg = {
-        .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),
-        .rotation = ESP_LV_ADAPTER_ROTATE_0,
-        .tear_avoid_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_TRIPLE_PARTIAL,
-        .touch_flags = {
-            .swap_xy = 0,
-            .mirror_x = 0,
-            .mirror_y = 0}};
+    esp_lv_adapter_config_t cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG();
 
     // Settings callbacks write NVS, so the LVGL task stack must stay in internal RAM.
-    cfg.lv_adapter_cfg.task_stack_size = 16 * 1024;
-    cfg.lv_adapter_cfg.task_priority = 10;
-    cfg.lv_adapter_cfg.task_core_id = 1;
-    cfg.lv_adapter_cfg.stack_in_psram = false;
+    cfg.task_stack_size = 16 * 1024;
+    cfg.task_priority = 10;
+    cfg.task_core_id = 1;
+    cfg.stack_in_psram = false;
 
     /* Configure display */
-    lv_display_t *disp = bsp_display_start_with_config(&cfg);
+    lv_display_t *disp = p4_lvgl_start(&cfg);
     ESP_UTILS_CHECK_NULL_EXIT(disp, "Display and touch initialization failed");
-    bsp_display_backlight_off();
+    p4_brightness(0);
 
     /* Configure GUI lock */
     LvLock::registerCallbacks([](int timeout_ms) {
-        esp_err_t ret = bsp_display_lock(timeout_ms);
+        esp_err_t ret = esp_lv_adapter_lock(timeout_ms);
         ESP_UTILS_CHECK_FALSE_RETURN(ret == ESP_OK, false, "Lock failed (timeout_ms: %d)", timeout_ms);
 
         return true;
     }, []() {
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
         return true;
     });
 
@@ -158,7 +151,7 @@ extern "C" void app_main(void)
 
         factory_launcher_wallpaper(phone->getDisplay().getMainScreenObject());
 
-        ESP_ERROR_CHECK(bsp_display_backlight_on());
+        ESP_ERROR_CHECK(p4_brightness(100));
         ESP_LOGI(ESP_UTILS_LOG_TAG, "Factory launcher ready (%dx%d)",
                  static_cast<int>(lv_display_get_horizontal_resolution(disp)),
                  static_cast<int>(lv_display_get_vertical_resolution(disp)));

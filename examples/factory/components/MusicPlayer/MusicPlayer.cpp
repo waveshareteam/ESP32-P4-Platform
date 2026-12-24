@@ -6,7 +6,7 @@
 #include "factory_phone.hpp"
 #include "MusicPlayer.hpp"
 #include "product_support.h"
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include "esp_timer.h"
 #include "esp_log.h"
 #include <string>
@@ -35,7 +35,7 @@ bool MusicPlayer::run()
 {
     if (product_player_init() != ESP_OK) return false;
     _player_started = true;
-    if (product_file_instance_init(BSP_SPIFFS_MOUNT_POINT "/music", &_file_iterator) != ESP_OK ||
+    if (product_file_instance_init("/spiffs/music", &_file_iterator) != ESP_OK ||
         file_iterator_get_count(_file_iterator) == 0) {
         close();
         return false;

@@ -1,5 +1,6 @@
 ## IDF Component Manager Manifest File
 dependencies:
+  waveshare/waveshare_boards: "0.4.1"
   idf:
     version: ">=5.5"
 
@@ -7,36 +8,13 @@ dependencies:
     version: "^1.0.0"
     rules:
       - if: "target in [esp32, esp32s2, esp32s3, esp32h2]"
-
-  waveshare/esp32_p4_platform:
-    version: "2.0.1"
-    rules:
-      - if: "target in [esp32p4]"
-
-  # ESP32-P4 / IDF 6.1: BSP 2.0.1 uses esp_lvgl_adapter 0.6.x.
-  # Its legacy headers trigger -Werror=cpp with LVGL 9.6 on IDF 6.
-  # Lift this cap after the BSP supports an adapter with LVGL 9.6 headers.
-  lvgl/lvgl:
-    version: ">=9.3,<9.6"
-    rules:
-      - if: "target in [esp32p4]"
-
   espressif/esp_codec_dev:
-    version: ">=1.5"
+    version: "^2.0.0-beta4"
     rules:
       - if: "target in [esp32p4]"
 
-# After enabling Board Support Packages support in menuconfig, you can pick your specific BSP here.
-# ESP32-P4 uses waveshare/esp32_p4_platform and esp_codec_dev directly.
+  # Only used by the upstream ESP32-S3 configuration.
   espressif/esp-box:
     version: "^2.4.2"
     rules:
       - if: "target in [esp32s3]"
-  #espressif/esp32_s2_kaluga_kit:
-  #  version: "^2.1.1"
-  #  rules:
-  #    - if: "target in [esp32s2]"
-  #espressif/esp32_s3_lcd_ev_board:
-  #  version: "^1"
-  #  rules:
-  #    - if: "target in [esp32s3]"

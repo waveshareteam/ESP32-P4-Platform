@@ -12,13 +12,15 @@ An ESP32-P4 board with PSRAM and the display, codec, camera and storage required
 
 ## How to Run
 
-Use the ESP-IDF version in [product.json](../../.github/product.json) and select the [configuration for your board and panel](../../firmware/README.md#build-from-source). The example below builds for the Module-DEV-KIT with 7-DSI-TOUCH-A.
+Use the [board table](../../docs/ESP32P4_REVISION_CONFIG.md) to select your board. The project loads its network, audio, SD and Flash settings automatically. This example pairs the Module-DEV-KIT with 7-DSI-TOUCH-A. See [panel options](../../firmware/README.md#build-from-source) for other displays.
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py -B build-module-7 \
   -D 'SDKCONFIG=build-module-7/sdkconfig' \
-  -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.rev3_x.defaults;config/wifi-eth-16.defaults;config/lcd-7-a.defaults' \
-  build
+  -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.rev3_x.defaults;config/lcd-7-a.defaults' \
+  set-target esp32p4 build
 ```
 
 ## Expected Result

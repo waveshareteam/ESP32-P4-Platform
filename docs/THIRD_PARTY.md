@@ -23,10 +23,9 @@ Several ESP-IDF examples use `idf_component.yml` to fetch managed components
 from Espressif's component registry during build. Generated
 `managed_components/` directories and `dependencies.lock` files are local build
 outputs and should not be committed unless maintainers intentionally pin a
-specific dependency snapshot. The online
-`waveshare/esp32_p4_platform` `2.0.1` component provides reusable BSP
-support; repository-local `lvgl_demo_support` and `product_support` are
-product glue rather than bundled BSP copies.
+specific dependency snapshot.
+
+Board definitions come from [waveshare_boards 0.4.1](https://github.com/waveshareteam/waveshare_boards/tree/v0.4.1). The [display integration](../config/p4_display/) adapts the panel choices, timings and ST7701 initialization tables from the [Waveshare ESP32-P4 display implementation](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/bfeb6e6d5737178cdde78b630c8118074da0a657/bsp/esp32_p4_platform) under Apache-2.0.
 
 ## Maintainer Notes
 

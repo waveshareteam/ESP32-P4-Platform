@@ -4,7 +4,7 @@
 
 ## What It Does
 
-Capture MIPI-CSI frames, process them with PPA and display them through the BSP LCD path.
+Capture MIPI-CSI frames, process them with PPA and display them on the selected DSI display.
 
 ## Hardware Required
 
@@ -12,9 +12,11 @@ An ESP32-P4 board with PSRAM, a compatible DSI display, a supported MIPI-CSI cam
 
 ## How to Run
 
-Use an ESP-IDF version from the [repository README](../../../README.md) and run these commands in this directory. Select the LCD, camera sensor and sensor output format in menuconfig.
+In the [ESP-IDF environment](../../../README.md), run these commands here for NANO or substitute your [board name](../../../docs/ESP32P4_REVISION_CONFIG.md). Select the LCD, camera sensor and sensor output format in menuconfig.
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor

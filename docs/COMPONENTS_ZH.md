@@ -12,8 +12,11 @@
 
 | 组件 | 约束 | 范围和原因 |
 | --- | --- | --- |
-| `waveshare/esp32_p4_platform` | `2.0.1` | 示例 12、13、14、16、18 使用的精确板级 BSP 版本；升级时须有意更新并验证配置的 ESP-IDF 版本 |
-| `lvgl/lvgl` | `>=9.3,<9.6` | ESP-IDF 6.1 上的 ESP32-P4 示例 12、13、14、16：BSP 2.0.1 使用的 0.6.x 适配器仍引用旧头文件，在 IDF 6 与 LVGL 9.6 组合下编译失败；采用支持新头文件的 BSP 适配器后解除上限 |
+| `waveshare/waveshare_boards` | `0.4.1` | 20 个 ESP-IDF 示例和出厂源码共用的板卡定义，按[板名表](ESP32P4_REVISION_CONFIG_ZH.md)选择 |
+| `espressif/esp_lvgl_adapter` | `0.6.4` | 负责 LVGL 显示、触摸和任务锁 |
+| `lvgl/lvgl` | `>=9.3,<9.6` | 示例 14、16 和 Brookesia 工程。示例 18 和出厂界面进一步限定为 `9.4.*`。适配器仍依赖 9.6 之前的头文件 |
+| `espressif/esp_codec_dev` | `^2.0.0-beta4` | 与 Board Manager 的音频接口匹配，只启用 ES8311，示例 12 保留原 PCM 和 1 MiB 应用分区 |
+| `espressif/esp_audio_codec` / `espressif/esp_audio_effects` | `^2.4.1` / `^1.3.0` | 出厂工程仅在 pre-v3 芯片上分别限定为 `<2.6.0` 和 `<1.4.0`。更新版本的 P4 汇编要求芯片修订版至少为 3.0 |
 | `esp_new_jpeg` | `1.0.2` | 示例 17 使用的精确 JPEG helper 版本，避免无边界 major 升级 |
 | `esp_video` | `>=2.2,<3.0` | 示例 16、17 和出厂摄像头使用的兼容 2.x API |
 | `chmorgan/esp-audio-player` | `^1.1.0` | 出厂音频与 LVGL 示例：该版本系列声明了 IDF 6 所需的独立 I2S 驱动依赖 |
@@ -34,17 +37,16 @@ Hosted 运行时相关变更还须完成
 | --- | --- |
 | `examples/esp-idf/09_sdmmc/components/sd_card` | 示例 09 自有的 SD-card helper 和测试 I/O glue |
 | `examples/esp-idf/11_ethernetbasic/components/ethernet_init` | 本地 Ethernet 初始化 helper；示例 15 通过 `override_path` 复用 |
-| `examples/esp-idf/12_I2SCodec` | 没有本地 support 组件；直接调用托管的 `waveshare/esp32_p4_platform` 和 `esp_codec_dev` 组件 |
+| `config/p4_board`, `config/p4_display`, `config/p4_lvgl` | 板级音频、DSI 屏幕和 LVGL 适配，示例 12、13 无需链接 LVGL |
 | `examples/esp-idf/14_lvgl_demo_v9/components/lvgl_demo_support` | LVGL demo 的产品 glue，适用时包含显示行为和本地 helper |
 | `examples/esp-idf/17_simple_video_server/components/example_video_common` | 带 target 条件源文件的共享视频初始化/JPEG helper |
 | `examples/esp-idf/18_esp_brookesia_phone/components` | Phone demo 使用的 Brookesia 应用栈，包含本地 override path |
 | `examples/factory/components/factory_ui` | 720×1280 和 800×1280 竖屏的 LVGL 公共界面；沿用 [Knob 出厂 UI](https://github.com/waveshareteam/ESP32-P4-Knob-Touch-AMOLED-1.75/tree/7671170de4f5fe04ae9c9a9273f6b6119eb7fb0b/examples/factory) 的深色卡片与蓝色控件风格，按矩形重新排版 |
 | `examples/factory/components/json` | 为 Brookesia 的 json 依赖接入 IDF 6 托管 cJSON 组件 |
 
-原有本地 BSP 副本已移除。可复用的板级支持来自在线
-`waveshare/esp32_p4_platform` `2.0.1` 托管组件；`lvgl_demo_support` 和
-`product_support` 仍是本地产品 glue，不是替代 BSP。只有组件具备稳定公共 API、
-独立测试、版本化发布责任和多个仓库消费者后，才应考虑移出示例。
+`idf.py bmgr` 把板名写入 `components/gen_bmgr_codes/`。构建时，[选板脚本](../config/select_board.py)读取正式板包中的对应定义，按工程所需的设备调用 ESP Board Manager 生成器。实际编译的配置位于构建目录的 `p4/components/gen_bmgr_codes/`。
+
+原工程控制芯片修订版、分区、存储时钟及屏幕。通用板包的完整默认值和应用配置可能不同。切换板型时重新选板，并使用独立的构建目录和 sdkconfig。模板 v1 以 NANO 启动选板，出厂任务按原有默认值生成 WIFI6 的 32 MB 配置。
 
 ## CI 覆盖边界
 

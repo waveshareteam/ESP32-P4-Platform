@@ -2,7 +2,7 @@
 
 #include "systems/phone/esp_brookesia_phone_app.hpp"
 #include "esp_dsp.h"
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include "product_support.h"
 #include "factory_ui.hpp"
 

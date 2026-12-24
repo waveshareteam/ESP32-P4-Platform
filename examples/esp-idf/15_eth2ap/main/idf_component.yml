@@ -1,4 +1,5 @@
 dependencies:
+  waveshare/waveshare_boards: "0.4.1"
   espressif/esp_wifi_remote:
     version: ">=1.6,<2.0"
 

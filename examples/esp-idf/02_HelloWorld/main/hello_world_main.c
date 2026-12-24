@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: CC0-1.0
  */
 
+#include "esp_board_manager.h"
 #include <stdio.h>
 #include <inttypes.h>
 #include "sdkconfig.h"
@@ -15,6 +16,7 @@
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     printf("Hello world!\n");
 
     /* Print chip information */

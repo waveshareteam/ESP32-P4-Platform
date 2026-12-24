@@ -1,1 +1,2 @@
+CONFIG_IDF_TARGET="esp32p4"
 # Target-specific defaults are loaded from sdkconfig.defaults.<target>.

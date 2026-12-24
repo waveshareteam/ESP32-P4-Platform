@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "esp_board_manager.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,6 +21,7 @@ static const char *LOOPBACK_TEXT = "hello from esp32-p4 uart loopback\n";
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     const uart_config_t uart_config = {
         .baud_rate = CONFIG_EXAMPLE_UART_BAUD_RATE,
         .data_bits = UART_DATA_8_BITS,

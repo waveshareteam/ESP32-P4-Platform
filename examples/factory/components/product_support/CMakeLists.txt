@@ -15,7 +15,7 @@ endforeach()
 idf_component_register(
     SRCS ${SRCS}
     INCLUDE_DIRS ${INCLUDE_DIRS}
-    REQUIRES esp_driver_i2s esp_codec_dev esp32_p4_platform esp-audio-player esp-file-iterator
+    REQUIRES esp_driver_i2s esp_codec_dev p4_lvgl esp-audio-player esp-file-iterator
     PRIV_REQUIRES esp_driver_i2c esp_timer fatfs esp_psram esp_mm
 )
 

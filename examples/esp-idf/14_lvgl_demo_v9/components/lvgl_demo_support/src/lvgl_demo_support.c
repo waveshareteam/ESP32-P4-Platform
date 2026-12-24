@@ -18,7 +18,7 @@
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include "lvgl_demo_support.h"
 
 static const char *TAG = "lvgl_demo_support";
@@ -153,11 +153,11 @@ esp_err_t lvgl_demo_codec_init(void)
         return ESP_OK;
     }
 
-    play_dev_handle = bsp_audio_codec_speaker_init();
-    assert((play_dev_handle) && "play_dev_handle not initialized");
-
-    record_dev_handle = bsp_audio_codec_microphone_init();
-    assert((record_dev_handle) && "record_dev_handle not initialized");
+#if CONFIG_ESP_BOARD_DEV_AUDIO_CODEC_SUPPORT
+    ESP_RETURN_ON_ERROR(p4_audio_open(&play_dev_handle, &record_dev_handle), TAG, "Open ES8311");
+#else
+    return ESP_ERR_NOT_SUPPORTED;
+#endif
 
     lvgl_demo_codec_set_fs(LVGL_DEMO_CODEC_DEFAULT_SAMPLE_RATE, LVGL_DEMO_CODEC_DEFAULT_BIT_WIDTH, LVGL_DEMO_CODEC_DEFAULT_CHANNEL);
 

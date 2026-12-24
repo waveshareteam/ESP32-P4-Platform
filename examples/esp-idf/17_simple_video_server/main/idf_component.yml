@@ -1,4 +1,5 @@
 dependencies:
+  waveshare/waveshare_boards: "0.4.1"
   idf: ">=5.4"
   esp_video: ">=2.2,<3.0"
   example_video_common:

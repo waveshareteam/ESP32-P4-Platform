@@ -1,4 +1,5 @@
 dependencies:
+  waveshare/waveshare_boards: "0.4.1"
   cmd_system:
     path: ${IDF_PATH}/examples/system/console/advanced/components/cmd_system
   cmd_nvs:

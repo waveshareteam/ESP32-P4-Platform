@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "esp_board_manager.h"
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -31,6 +32,7 @@ static void init_nvs(void)
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     nvs_handle_t nvs_handle;
     uint32_t boot_count = 0;
 

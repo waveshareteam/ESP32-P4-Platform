@@ -4,7 +4,7 @@
 
 ## 功能
 
-通过微雪 BSP 初始化显示屏，并启用硬件彩条发生器。
+通过ESP Board Manager 初始化显示屏，并启用硬件彩条发生器。
 
 ## 硬件需求
 
@@ -12,9 +12,11 @@ ESP32-P4 开发板、兼容的 DSI 显示屏和 USB 数据线。
 
 ## 怎么运行
 
-使用[仓库首页](../../../README_ZH.md)列出的 ESP-IDF 版本，在本目录运行以下命令。在 Board Support Package(ESP32-P4) 中选择连接的 LCD。
+在[指定的 ESP-IDF 环境](../../../README_ZH.md)中运行以下命令，其他型号请将 NANO 替换为[对应板名](../../../docs/ESP32P4_REVISION_CONFIG_ZH.md)。在 **ESP32-P4 DSI accessory** 中选择连接的 LCD。
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor
@@ -26,4 +28,4 @@ idf.py build flash monitor
 
 ## 常见问题
 
-运行彩条测试前，请在 BSP 配置中选择实际连接的屏幕。
+运行彩条测试前，请在 **ESP32-P4 DSI accessory** 中选择实际连接的屏幕。

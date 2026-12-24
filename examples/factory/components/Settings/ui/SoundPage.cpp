@@ -7,7 +7,7 @@
 #include "../Settings.hpp"
 #include "factory_ui.hpp"
 #include "product_support.h"
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include <cstdio>
 
 namespace esp_brookesia::apps {

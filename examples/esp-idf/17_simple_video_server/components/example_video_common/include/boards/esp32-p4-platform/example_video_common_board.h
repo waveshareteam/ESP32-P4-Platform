@@ -13,15 +13,15 @@ extern "C" {
 #endif
 
 /**
- * @brief ESP32-P4-Function-EV-Board V1.5 configuration
+ * @brief ESP32-P4 Platform camera connections
  */
 
 /**
- * @brief MIPI-CSI, DVP, and SPI SCCB I2C use the same GPIO pins 7 and 8, so they must be the same.
+ * @brief MIPI-CSI, DVP and SPI use the SCCB pins of the selected board.
  */
 #if CONFIG_EXAMPLE_SCCB_I2C_INIT_BY_APP
-#define EXAMPLE_SCCB_I2C_SCL_PIN_INIT_BY_APP            8
-#define EXAMPLE_SCCB_I2C_SDA_PIN_INIT_BY_APP            7
+#define EXAMPLE_SCCB_I2C_SCL_PIN_INIT_BY_APP            CONFIG_P4_CAMERA_SCL
+#define EXAMPLE_SCCB_I2C_SDA_PIN_INIT_BY_APP            CONFIG_P4_CAMERA_SDA
 #else /* !CONFIG_EXAMPLE_SCCB_I2C_INIT_BY_APP */
 #if defined(CONFIG_EXAMPLE_MIPI_CSI_SCCB_I2C_PORT) && defined(CONFIG_EXAMPLE_DVP_SCCB_I2C_PORT)
 #if CONFIG_EXAMPLE_MIPI_CSI_SCCB_I2C_PORT != CONFIG_EXAMPLE_DVP_SCCB_I2C_PORT
@@ -46,15 +46,15 @@ extern "C" {
 /**
  * @brief MIPI-CSI camera sensor configuration
  */
-#define EXAMPLE_MIPI_CSI_SCCB_I2C_SCL_PIN               8
-#define EXAMPLE_MIPI_CSI_SCCB_I2C_SDA_PIN               7
-#define EXAMPLE_MIPI_CSI_CAM_SENSOR_RESET_PIN           -1
-#define EXAMPLE_MIPI_CSI_CAM_SENSOR_PWDN_PIN            -1
+#define EXAMPLE_MIPI_CSI_SCCB_I2C_SCL_PIN               CONFIG_P4_CAMERA_SCL
+#define EXAMPLE_MIPI_CSI_SCCB_I2C_SDA_PIN               CONFIG_P4_CAMERA_SDA
+#define EXAMPLE_MIPI_CSI_CAM_SENSOR_RESET_PIN           CONFIG_P4_CAMERA_RESET
+#define EXAMPLE_MIPI_CSI_CAM_SENSOR_PWDN_PIN            CONFIG_P4_CAMERA_PWDN
 #define EXAMPLE_MIPI_CSI_XCLK_PIN                       -1
 
 #if CONFIG_EXAMPLE_ENABLE_MIPI_CSI_CAM_MOTOR
-#define EXAMPLE_MIPI_CSI_CAM_MOTOR_SCCB_I2C_SCL_PIN     8
-#define EXAMPLE_MIPI_CSI_CAM_MOTOR_SCCB_I2C_SDA_PIN     7
+#define EXAMPLE_MIPI_CSI_CAM_MOTOR_SCCB_I2C_SCL_PIN     CONFIG_P4_CAMERA_SCL
+#define EXAMPLE_MIPI_CSI_CAM_MOTOR_SCCB_I2C_SDA_PIN     CONFIG_P4_CAMERA_SDA
 
 #define EXAMPLE_MIPI_CSI_CAM_MOTOR_RESET_PIN            -1
 #define EXAMPLE_MIPI_CSI_CAM_MOTOR_PWDN_PIN             -1
@@ -66,8 +66,8 @@ extern "C" {
 /**
  * @brief DVP camera sensor configuration
  */
-#define EXAMPLE_DVP_SCCB_I2C_SCL_PIN                    8
-#define EXAMPLE_DVP_SCCB_I2C_SDA_PIN                    7
+#define EXAMPLE_DVP_SCCB_I2C_SCL_PIN                    CONFIG_P4_CAMERA_SCL
+#define EXAMPLE_DVP_SCCB_I2C_SDA_PIN                    CONFIG_P4_CAMERA_SDA
 #define EXAMPLE_DVP_CAM_SENSOR_RESET_PIN                36
 #define EXAMPLE_DVP_CAM_SENSOR_PWDN_PIN                 38
 
@@ -92,8 +92,8 @@ extern "C" {
 /**
  * @brief SPI camera sensor configuration
  */
-#define EXAMPLE_SPI_CAM_0_SCCB_I2C_SCL_PIN              8
-#define EXAMPLE_SPI_CAM_0_SCCB_I2C_SDA_PIN              7
+#define EXAMPLE_SPI_CAM_0_SCCB_I2C_SCL_PIN              CONFIG_P4_CAMERA_SCL
+#define EXAMPLE_SPI_CAM_0_SCCB_I2C_SDA_PIN              CONFIG_P4_CAMERA_SDA
 #define EXAMPLE_SPI_CAM_0_SENSOR_RESET_PIN              -1
 #define EXAMPLE_SPI_CAM_0_SENSOR_PWDN_PIN               -1
 

@@ -12,9 +12,11 @@ An ESP32-P4 board with a supported codec, a speaker or headphones, and a microph
 
 ## How to Run
 
-Use an ESP-IDF version from the [repository README](../../../README.md) and run these commands in this directory. Select music or echo mode and configure volume, microphone gain and the matching BSP or codec path.
+In the [ESP-IDF environment](../../../README.md), run these commands here for NANO or substitute your [board name](../../../docs/ESP32P4_REVISION_CONFIG.md). Select music or echo mode and adjust the volume and microphone gain in menuconfig.
 
 ```bash
+python -m pip install esp-bmgr-assist==0.8.4
+idf.py bmgr -b esp32_p4_nano
 idf.py set-target esp32p4
 idf.py menuconfig
 idf.py build flash monitor
@@ -26,4 +28,4 @@ The log reports successful I2S and ES8311 initialization, followed by playback o
 
 ## Troubleshooting
 
-Echo mode is available only in the non-BSP configuration; keep the bundled canon.pcm file with the project.
+For echo, disable **Use the standard board audio buses** to select I2C0 and I2S0, then select **echo**. Keep `canon.pcm` in the project.

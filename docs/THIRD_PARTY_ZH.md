@@ -18,9 +18,8 @@
 ## 托管组件
 
 多个 ESP-IDF 示例使用 `idf_component.yml` 在构建期间从乐鑫组件注册表获取托管组件。生成的 `managed_components/` 目录和 `dependencies.lock` 文件属于本地构建输出，除非维护者有意固定特定依赖快照，否则不应提交。
-在线 `waveshare/esp32_p4_platform` `2.0.1` 组件提供可复用 BSP 支持；
-仓库本地的 `lvgl_demo_support` 和 `product_support` 是产品 glue，而不是随附的
-BSP 副本。
+
+板卡定义来自 [waveshare_boards 0.4.1](https://github.com/waveshareteam/waveshare_boards/tree/v0.4.1)。[显示适配](../config/p4_display/)保留了原 [Waveshare ESP32-P4 屏幕实现](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/bfeb6e6d5737178cdde78b630c8118074da0a657/bsp/esp32_p4_platform)中的屏幕选项、时序及 ST7701 初始化表，遵循 Apache-2.0。
 
 ## 维护者说明
 

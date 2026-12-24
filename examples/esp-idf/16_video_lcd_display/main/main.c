@@ -18,8 +18,7 @@
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_vendor.h"
 
-#include "bsp/display.h"
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 
 #include "lvgl.h"
 #include "lv_demos.h"
@@ -39,10 +38,8 @@ static const char *TAG = "app_main";
 static esp_lcd_panel_handle_t display_panel;
 static ppa_client_handle_t ppa_srm_handle = NULL;
 static size_t data_cache_line_size = 0;
-static void *lcd_buffer[CONFIG_BSP_LCD_DPI_BUFFER_NUMS];
+static void *lcd_buffer[CONFIG_P4_LCD_BUFFERS];
 static lv_display_t *disp;
-
-i2c_master_bus_handle_t i2c_bus_;
 
 static bool dummy_draw_enabled = true;
 static bool dummy_mode_delay_flag = false;
@@ -66,12 +63,14 @@ static void calc_ppa_input_offset(uint32_t src_w, uint32_t src_h,
 
 void app_main(void)
 {
-    disp = bsp_display_start();
-    bsp_display_backlight_on();
+    esp_lv_adapter_config_t cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG();
+    disp = p4_lvgl_start(&cfg);
+    ESP_ERROR_CHECK(disp ? ESP_OK : ESP_FAIL);
+    p4_brightness(100);
 
     ESP_ERROR_CHECK(esp_lv_adapter_set_dummy_draw(disp, dummy_draw_enabled));
 
-    display_panel = bsp_display_get_panel_handle();
+    display_panel = p4_panel();
 
     ppa_client_config_t ppa_srm_config = {
         .oper_type = PPA_OPERATION_SRM,
@@ -80,9 +79,7 @@ void app_main(void)
 
     ESP_ERROR_CHECK(esp_cache_get_alignment(MALLOC_CAP_SPIRAM, &data_cache_line_size));
 
-    i2c_bus_ = bsp_i2c_get_handle();
-
-    esp_err_t ret = app_video_main(i2c_bus_);
+    esp_err_t ret = esp_board_manager_init_device_by_name("camera");
     if (ret != ESP_OK)
     {
         ESP_LOGE(TAG, "video main init failed with err=0x%x", ret);
@@ -132,8 +129,8 @@ static void camera_video_frame_operation(
         return;
     }
 
-    const uint32_t display_width = BSP_LCD_H_RES;
-    const uint32_t display_height = BSP_LCD_V_RES;
+    const uint32_t display_width = P4_LCD_WIDTH;
+    const uint32_t display_height = P4_LCD_HEIGHT;
 
     if (display_height == 0)
     {

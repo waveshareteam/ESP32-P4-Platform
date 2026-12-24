@@ -11,6 +11,7 @@
    software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
    CONDITIONS OF ANY KIND, either express or implied.
 */
+#include "esp_board_manager.h"
 #include <string.h>
 #include <stdlib.h>
 #include "sdkconfig.h"
@@ -209,6 +210,7 @@ static esp_err_t initialize_flow_control(void)
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());

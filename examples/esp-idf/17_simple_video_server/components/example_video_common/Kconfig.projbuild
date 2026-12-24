@@ -2,7 +2,7 @@ menu "Example Video Initialization Configuration"
 
     choice EXAMPLE_SELECT_TARGET_DEVELOPMENT_BOARD
         prompt "Select Target Development Board"
-        default EXAMPLE_SELECT_ESP32P4_FUNCTION_EV_BOARD_V1_5
+        default EXAMPLE_SELECT_ESP32P4_PLATFORM
         help
             Select your target development board for automatic pin configuration.
 
@@ -16,12 +16,12 @@ menu "Example Video Initialization Configuration"
                 Official Espressif ESP32-P4 Function Evaluation Board Version 1.4.
                 Includes predefined GPIO configurations for camera and display interfaces.
 
-        config EXAMPLE_SELECT_ESP32P4_FUNCTION_EV_BOARD_V1_5
-            bool "ESP32-P4-Function-EV-Board V1.5"
+        config EXAMPLE_SELECT_ESP32P4_PLATFORM
+            bool "Waveshare ESP32-P4 Platform"
             depends on IDF_TARGET_ESP32P4
             help
-                Official Espressif ESP32-P4 Function Evaluation Board Version 1.5.
-                Includes predefined GPIO configurations for camera and display interfaces.
+                Use Board Manager for the shared SCCB pins and CSI controls.
+                Retain the example-specific DVP and SPI connections.
 
         config EXAMPLE_SELECT_ESP32P4_EYE
             bool "ESP32-P4-EYE"
