@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: ESPRESSIF MIT
  */
 
+#include "esp_board_manager.h"
 #include <string.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
@@ -807,6 +808,7 @@ static void initialise_mdns(void)
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         // NVS partition was truncated and needs to be erased

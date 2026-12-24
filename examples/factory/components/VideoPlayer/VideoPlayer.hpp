@@ -1,8 +1,7 @@
 #pragma once
 
 #include "systems/phone/esp_brookesia_phone_app.hpp"
-#include "bsp/esp-bsp.h"
-#include "bsp/display.h"
+#include "p4_lvgl.h"
 #include "product_support.h"
 #include "driver/ppa.h"
 #include "esp_lcd_touch.h"
@@ -42,7 +41,7 @@ namespace esp_brookesia::apps
         esp_lcd_panel_handle_t display_panel = nullptr;
         ppa_client_handle_t ppa_srm_handle = nullptr;
         esp_lcd_touch_handle_t touch_handle = nullptr;
-        void *lcd_buffers[CONFIG_BSP_LCD_DPI_BUFFER_NUMS] = {};
+        void *lcd_buffers[CONFIG_P4_LCD_BUFFERS] = {};
         int current_buf_idx = 0;
         uint8_t *jpeg_output_buffer = nullptr;
         int jpeg_output_buffer_size = 0;

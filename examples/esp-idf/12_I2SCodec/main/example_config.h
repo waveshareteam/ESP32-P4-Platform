@@ -18,7 +18,10 @@
 #define EXAMPLE_MIC_GAIN        CONFIG_EXAMPLE_MIC_GAIN
 #endif
 
-#if !defined(CONFIG_EXAMPLE_BSP)
+#if CONFIG_IDF_TARGET_ESP32P4
+// The selected board supplies the I2C, I2S and amplifier pins.
+#include "p4_board.h"
+#elif !defined(CONFIG_EXAMPLE_BSP)
 
 /* I2C port and GPIOs */
 #define I2C_NUM         (0)
@@ -29,10 +32,6 @@
 #elif CONFIG_IDF_TARGET_ESP32H2
 #define I2C_SCL_IO      (GPIO_NUM_8)
 #define I2C_SDA_IO      (GPIO_NUM_9)
-#elif CONFIG_IDF_TARGET_ESP32P4
-#define I2C_SCL_IO      (GPIO_NUM_8)
-#define I2C_SDA_IO      (GPIO_NUM_7)
-#define GPIO_OUTPUT_PA  (GPIO_NUM_53)
 #else
 #define I2C_SCL_IO      (GPIO_NUM_6)
 #define I2C_SDA_IO      (GPIO_NUM_7)
@@ -40,13 +39,6 @@
 
 /* I2S port and GPIOs */
 #define I2S_NUM         (0)
-#if CONFIG_IDF_TARGET_ESP32P4
-#define I2S_MCK_IO      (GPIO_NUM_13)
-#define I2S_BCK_IO      (GPIO_NUM_12)
-#define I2S_WS_IO       (GPIO_NUM_10)
-#define I2S_DO_IO       (GPIO_NUM_9)
-#define I2S_DI_IO       (GPIO_NUM_11)
-#else
 #define I2S_MCK_IO      (GPIO_NUM_16)
 #define I2S_BCK_IO      (GPIO_NUM_9)
 #define I2S_WS_IO       (GPIO_NUM_45)
@@ -57,10 +49,7 @@
 #define I2S_DO_IO       (GPIO_NUM_2)
 #define I2S_DI_IO       (GPIO_NUM_3)
 #endif
-#endif
-
-#else // CONFIG_EXAMPLE_BSP
+#else
 #include "bsp/esp-bsp.h"
 #define I2C_NUM BSP_I2C_NUM
-
-#endif // CONFIG_EXAMPLE_BSP
+#endif

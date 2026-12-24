@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "esp_board_manager.h"
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -34,6 +35,7 @@ static void print_chip_features(uint32_t features)
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     esp_chip_info_t chip_info;
     uint32_t flash_size = 0;
 

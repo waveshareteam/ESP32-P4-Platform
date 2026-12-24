@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "esp_board_manager.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
@@ -282,6 +283,7 @@ static void init_console(void)
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     printf("\n");
     printf("========================================\n");
     printf(" ESP32-P4 System Monitor\n");

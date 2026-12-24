@@ -6,14 +6,14 @@
 
 #include <cstddef>
 #include <cstdint>
-#include "bsp/display.h"
 #include "lvgl.h"
+#include "p4_display.h"
 
 // The Knob factory application's dark cards and blue controls, laid out for a
 // rectangular portrait display. No circular safe area or rotary input is used.
 namespace factory_ui {
-constexpr int WIDTH = BSP_LCD_H_RES;
-constexpr int HEIGHT = BSP_LCD_V_RES;
+constexpr int WIDTH = P4_LCD_WIDTH;
+constexpr int HEIGHT = P4_LCD_HEIGHT;
 constexpr int STATUS_HEIGHT = 64;
 constexpr int GESTURE_INSET = 30;
 constexpr int SWIPE_DISTANCE = 50;

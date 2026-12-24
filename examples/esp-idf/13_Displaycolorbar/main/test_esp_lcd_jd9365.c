@@ -12,22 +12,21 @@
 #include "esp_err.h"
 #include "esp_check.h"
 #include "esp_memory_utils.h"
-#include "bsp/esp-bsp.h"
-#include "bsp/display.h"
+#include "p4_display.h"
 
 static char *TAG = "jd9365_test";
 static esp_lcd_panel_handle_t panel_handle = NULL;
-static esp_lcd_panel_io_handle_t lcd_io;
 
 void app_main(void)
 {
     ESP_LOGI(TAG, "Initialize LCD device");
-    esp_err_t ret = bsp_display_new(NULL, &panel_handle, &lcd_io);
+    esp_err_t ret = p4_display_init();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize display: %s", esp_err_to_name(ret));
         return;
     }
-    bsp_display_backlight_on();
+    panel_handle = p4_panel();
+    p4_brightness(100);
 
     ESP_LOGI(TAG, "Show color bar pattern drawn by hardware");
     esp_lcd_dpi_panel_set_pattern(panel_handle, MIPI_DSI_PATTERN_BAR_VERTICAL);

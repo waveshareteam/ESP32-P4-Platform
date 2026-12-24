@@ -12,14 +12,15 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
+#if !CONFIG_IDF_TARGET_ESP32P4
 #include "driver/i2c.h"
+#endif
 #include "driver/i2s_std.h"
 #include "esp_system.h"
 #include "esp_check.h"
 #include "example_config.h"
 
-#if CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4
-#include "bsp/esp-bsp.h"
+#if CONFIG_IDF_TARGET_ESP32P4
 #include "esp_codec_dev.h"
 #else
 #include "es8311.h"
@@ -29,7 +30,7 @@ static const char *TAG = "i2s_es8311";
 static const char err_reason[][30] = {"input param is invalid",
                                       "operation timeout"
                                      };
-#if !(CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4)
+#if !CONFIG_IDF_TARGET_ESP32P4
 static i2s_chan_handle_t tx_handle = NULL;
 static i2s_chan_handle_t rx_handle = NULL;
 #else
@@ -47,7 +48,7 @@ extern const uint8_t music_pcm_end[]   asm("_binary_canon_pcm_end");
 
 static void gpio_init(void)
 {
-#if !CONFIG_EXAMPLE_BSP
+#if !CONFIG_EXAMPLE_BSP && !CONFIG_IDF_TARGET_ESP32P4
     gpio_config_t io_conf = {
         .pin_bit_mask = (1ULL << GPIO_OUTPUT_PA),
         .mode = GPIO_MODE_OUTPUT,
@@ -60,7 +61,7 @@ static void gpio_init(void)
 #endif
 }
 
-#if CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4
+#if CONFIG_IDF_TARGET_ESP32P4
 static esp_err_t p4_codec_set_fs(uint32_t rate, uint32_t bits_cfg, i2s_slot_mode_t ch)
 {
     ESP_RETURN_ON_FALSE(s_play_dev || s_record_dev, ESP_ERR_INVALID_STATE, TAG, "codec is not initialized");
@@ -70,6 +71,9 @@ static esp_err_t p4_codec_set_fs(uint32_t rate, uint32_t bits_cfg, i2s_slot_mode
         .sample_rate = rate,
         .channel = ch,
         .bits_per_sample = bits_cfg,
+#if !CONFIG_EXAMPLE_BSP
+        .mclk_multiple = EXAMPLE_MCLK_MULTIPLE,
+#endif
     };
 
     if (s_play_opened) {
@@ -87,7 +91,11 @@ static esp_err_t p4_codec_set_fs(uint32_t rate, uint32_t bits_cfg, i2s_slot_mode
         }
     }
     if (s_record_dev) {
-        ret |= esp_codec_dev_set_in_gain(s_record_dev, 24.0);
+#if CONFIG_EXAMPLE_MODE_ECHO
+        ret |= esp_codec_dev_set_in_gain(s_record_dev, EXAMPLE_MIC_GAIN * 6.0f);
+#else
+        ret |= esp_codec_dev_set_in_gain(s_record_dev, 24.0f);
+#endif
         ret |= esp_codec_dev_open(s_record_dev, &fs);
         if (ret == ESP_OK) {
             s_record_opened = true;
@@ -105,13 +113,10 @@ static esp_err_t p4_codec_volume_set(int volume)
 
 static esp_err_t es8311_codec_init(void)
 {
-#if CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4
-    s_play_dev = bsp_audio_codec_speaker_init();
-    ESP_RETURN_ON_FALSE(s_play_dev, ESP_FAIL, TAG, "init ESP32-P4 speaker codec failed");
-    s_record_dev = bsp_audio_codec_microphone_init();
-    ESP_RETURN_ON_FALSE(s_record_dev, ESP_FAIL, TAG, "init ESP32-P4 microphone codec failed");
-    ESP_RETURN_ON_ERROR(p4_codec_set_fs(EXAMPLE_SAMPLE_RATE, 16, I2S_SLOT_MODE_STEREO), TAG, "set ESP32-P4 BSP codec format failed");
-    ESP_RETURN_ON_ERROR(p4_codec_volume_set(EXAMPLE_VOICE_VOLUME), TAG, "set ESP32-P4 BSP codec volume failed");
+#if CONFIG_IDF_TARGET_ESP32P4
+    ESP_RETURN_ON_ERROR(p4_audio_open(&s_play_dev, &s_record_dev), TAG, "Start ES8311");
+    ESP_RETURN_ON_ERROR(p4_codec_set_fs(EXAMPLE_SAMPLE_RATE, 16, I2S_SLOT_MODE_STEREO), TAG, "set ESP32-P4 Board Manager codec format failed");
+    ESP_RETURN_ON_ERROR(p4_codec_volume_set(EXAMPLE_VOICE_VOLUME), TAG, "set ESP32-P4 Board Manager codec volume failed");
     return ESP_OK;
 #else
 #if !CONFIG_EXAMPLE_BSP
@@ -152,7 +157,9 @@ static esp_err_t es8311_codec_init(void)
 
 static esp_err_t i2s_driver_init(void)
 {
-#if !CONFIG_EXAMPLE_BSP
+#if CONFIG_IDF_TARGET_ESP32P4
+    ESP_LOGI(TAG, "Using ESP Board Manager for I2S and codec configuration");
+#elif !CONFIG_EXAMPLE_BSP
     i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM, I2S_ROLE_MASTER);
     chan_cfg.auto_clear = true;
     ESP_ERROR_CHECK(i2s_new_channel(&chan_cfg, &tx_handle, &rx_handle));
@@ -178,8 +185,6 @@ static esp_err_t i2s_driver_init(void)
     ESP_ERROR_CHECK(i2s_channel_init_std_mode(rx_handle, &std_cfg));
     ESP_ERROR_CHECK(i2s_channel_enable(tx_handle));
     ESP_ERROR_CHECK(i2s_channel_enable(rx_handle));
-#elif CONFIG_IDF_TARGET_ESP32P4
-    ESP_LOGI(TAG, "Using ESP32-P4 BSP for I2S and codec configuration");
 #else
     ESP_LOGI(TAG, "Using BSP for HW configuration");
     i2s_std_config_t std_cfg = {
@@ -202,7 +207,7 @@ static void i2s_music(void *args)
     uint8_t *data_ptr = (uint8_t *)music_pcm_start;
     const size_t music_size = music_pcm_end - music_pcm_start;
 
-#if !(CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4)
+#if !CONFIG_IDF_TARGET_ESP32P4
     ESP_ERROR_CHECK(i2s_channel_disable(tx_handle));
     ESP_ERROR_CHECK(i2s_channel_preload_data(tx_handle, data_ptr, music_size, &bytes_write));
     data_ptr += bytes_write;
@@ -210,7 +215,7 @@ static void i2s_music(void *args)
 #endif
 
     while (1) {
-#if CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4
+#if CONFIG_IDF_TARGET_ESP32P4
         data_ptr = (uint8_t *)music_pcm_start;
         ret = esp_codec_dev_write(s_play_dev, data_ptr, music_size);
         bytes_write = (ret == ESP_OK) ? music_size : 0;
@@ -248,7 +253,7 @@ static void i2s_echo(void *args)
 
     while (1) {
         memset(mic_data, 0, EXAMPLE_RECV_BUF_SIZE);
-#if CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4
+#if CONFIG_IDF_TARGET_ESP32P4
         ret = esp_codec_dev_read(s_record_dev, mic_data, EXAMPLE_RECV_BUF_SIZE);
         bytes_read = (ret == ESP_OK) ? EXAMPLE_RECV_BUF_SIZE : 0;
 #else
@@ -258,7 +263,7 @@ static void i2s_echo(void *args)
             ESP_LOGE(TAG, "[echo] i2s read failed, %s", err_reason[ret == ESP_ERR_TIMEOUT]);
             abort();
         }
-#if CONFIG_EXAMPLE_BSP && CONFIG_IDF_TARGET_ESP32P4
+#if CONFIG_IDF_TARGET_ESP32P4
         ret = esp_codec_dev_write(s_play_dev, mic_data, EXAMPLE_RECV_BUF_SIZE);
         bytes_write = (ret == ESP_OK) ? EXAMPLE_RECV_BUF_SIZE : 0;
 #else

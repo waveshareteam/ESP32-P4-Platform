@@ -1,0 +1,8 @@
+dependencies:
+  espressif/esp_lvgl_adapter:
+    version: "0.6.4"
+    public: true
+  # Adapter 0.6.x uses headers deprecated in LVGL 9.6.
+  lvgl/lvgl:
+    version: ">=9.3,<9.6"
+    public: true

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "systems/phone/esp_brookesia_phone_app.hpp"
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include "product_support.h"
 #include "driver/ppa.h"
 #include "esp_lcd_touch.h"
@@ -60,7 +60,7 @@ namespace esp_brookesia::apps
         size_t _camera_buffer_lengths[CAMERA_BUFFER_COUNT] = {};
         size_t _data_cache_line_size = 64;
         void *_camera_buffers[CAMERA_BUFFER_COUNT] = {};
-        void *_lcd_buffers[CONFIG_BSP_LCD_DPI_BUFFER_NUMS] = {};
+        void *_lcd_buffers[CONFIG_P4_LCD_BUFFERS] = {};
 
         bool startPreview();
         void requestStopPreview();

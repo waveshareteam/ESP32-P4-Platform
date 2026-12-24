@@ -41,28 +41,6 @@ typedef struct {
 } app_video_t;
 
 static app_video_t app_camera_video;
-
-esp_err_t app_video_main(i2c_master_bus_handle_t i2c_bus_handle)
-{
-    esp_video_init_csi_config_t csi_config[] = {
-        {
-            .sccb_config = {
-                .init_sccb = false,
-                .i2c_handle = i2c_bus_handle,
-                .freq      = CONFIG_BSP_I2C_CLK_SPEED_HZ,
-            },
-            .reset_pin = -1,
-            .pwdn_pin  = -1,
-        },
-    };
-
-    esp_video_init_config_t cam_config = {
-        .csi      = csi_config,
-    };
-
-    return esp_video_init(&cam_config);
-}
-
 int app_video_open(char *dev, video_fmt_t init_fmt)
 {
     struct v4l2_format default_format;

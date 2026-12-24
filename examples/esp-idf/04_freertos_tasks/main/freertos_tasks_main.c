@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "esp_board_manager.h"
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -56,6 +57,7 @@ static void consumer_task(void *arg)
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     printf("\n");
     printf("========================================\n");
     printf(" FreeRTOS Tasks Demo\n");

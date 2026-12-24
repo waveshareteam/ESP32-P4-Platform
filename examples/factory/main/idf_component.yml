@@ -1,4 +1,5 @@
 dependencies:
+  waveshare/waveshare_boards: "0.4.1"
   idf:
     version: ">=6.1.1"
 

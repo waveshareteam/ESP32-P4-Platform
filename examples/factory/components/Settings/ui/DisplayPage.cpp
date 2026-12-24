@@ -7,7 +7,7 @@
 #include "../Settings.hpp"
 #include "factory_ui.hpp"
 #include "product_support.h"
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include <cstdio>
 
 namespace esp_brookesia::apps {
@@ -37,7 +37,7 @@ void DisplayPage::event_handler_cb(lv_event_t *event)
     auto *self = static_cast<DisplayPage *>(lv_event_get_user_data(event));
     auto *control = static_cast<lv_obj_t *>(lv_event_get_current_target(event));
     const int value = lv_slider_get_value(control);
-    bsp_display_brightness_set(value);
+    p4_brightness(value);
     lv_label_set_text_fmt(self->label, "%d%%", value);
 }
 bool DisplayPage::back() { return notifyCoreClosed(); }

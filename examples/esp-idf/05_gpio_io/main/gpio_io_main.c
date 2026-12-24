@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "esp_board_manager.h"
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -17,6 +18,7 @@ static const char *TAG = "gpio_io";
 
 void app_main(void)
 {
+    esp_board_manager_print_board_info();
     const gpio_num_t output_gpio = CONFIG_EXAMPLE_GPIO_OUTPUT;
     const gpio_num_t input_gpio = CONFIG_EXAMPLE_GPIO_INPUT;
 

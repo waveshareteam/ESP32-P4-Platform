@@ -16,6 +16,9 @@
   "factory_firmware": {
     "esp_idf": "v6.1.1"
   },
+  "board_manager": {
+    "board": "esp32_p4_nano"
+  },
   "overrides": {
     "markdown_audit": {
       "classification_rules": [

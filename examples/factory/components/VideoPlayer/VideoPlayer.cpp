@@ -8,7 +8,6 @@
 #include "lvgl.h"
 #include "esp_brookesia.hpp"
 
-#include "bsp/touch.h"
 #include "esp_lib_utils.h"
 #include "esp_check.h"
 #include "esp_heap_caps.h"
@@ -22,15 +21,15 @@
 
 LV_IMG_DECLARE(img_app_vedioplayer);
 
-#define DISPLAY_WIDTH  BSP_LCD_H_RES
-#define DISPLAY_HEIGHT BSP_LCD_V_RES
+#define DISPLAY_WIDTH  P4_LCD_WIDTH
+#define DISPLAY_HEIGHT P4_LCD_HEIGHT
 #define ALIGN_UP(num, align) (((num) + ((align) - 1)) & ~((align) - 1))
 
-#if CONFIG_BSP_LCD_COLOR_FORMAT_RGB565
+#if CONFIG_P4_LCD_COLOR_FORMAT_RGB565
 #define VIDEO_JPEG_PIXEL_FORMAT JPEG_PIXEL_FORMAT_RGB565_LE
 #define VIDEO_PPA_COLOR_MODE    PPA_SRM_COLOR_MODE_RGB565
 #define VIDEO_BYTES_PER_PIXEL   2
-#elif CONFIG_BSP_LCD_COLOR_FORMAT_RGB888
+#elif CONFIG_P4_LCD_COLOR_FORMAT_RGB888
 #define VIDEO_JPEG_PIXEL_FORMAT JPEG_PIXEL_FORMAT_RGB888
 #define VIDEO_PPA_COLOR_MODE    PPA_SRM_COLOR_MODE_RGB888
 #define VIDEO_BYTES_PER_PIXEL   3
@@ -87,25 +86,25 @@ namespace esp_brookesia::apps
     {
         ESP_UTILS_LOGD("Run");
         is_paused = false;
-        bsp_display_lock(-1);
+        esp_lv_adapter_lock(-1);
         lv_obj_set_style_bg_color(lv_scr_act(), lv_color_black(), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(lv_scr_act(), LV_OPA_COVER, LV_PART_MAIN);
         factory_ui::show_media_status(status_view, LV_SYMBOL_VIDEO, "Loading videos");
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
 
         if (!sd_mounted)
         {
-            bsp_display_lock(-1);
+            esp_lv_adapter_lock(-1);
             factory_ui::show_media_status(status_view, LV_SYMBOL_SD_CARD, "microSD card unavailable",
                                           "Insert a readable microSD card, then restart the device.");
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
             return true;
         }
 
         const auto result = getAviFileList(VIDEO_DIRECTORY);
         if (result != ESP_OK || avi_file_count == 0)
         {
-            bsp_display_lock(-1);
+            esp_lv_adapter_lock(-1);
             if (result == ESP_ERR_NO_MEM) {
                 factory_ui::show_media_status(status_view, LV_SYMBOL_WARNING, "Cannot load videos",
                                               "Close other apps or use a card with fewer video files.");
@@ -113,7 +112,7 @@ namespace esp_brookesia::apps
                 factory_ui::show_media_status(status_view, LV_SYMBOL_VIDEO, "No videos",
                                               "Copy MJPEG AVI files to the avi folder on the microSD card.");
             }
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
             return true;
         }
 
@@ -133,13 +132,13 @@ namespace esp_brookesia::apps
 
     void VideoPlayer::showPlaybackError()
     {
-        if (bsp_display_lock(-1) == ESP_OK) {
+        if (esp_lv_adapter_lock(-1) == ESP_OK) {
             if (status_view) {
                 factory_ui::show_media_status(status_view, LV_SYMBOL_WARNING, "Cannot play video",
                                               "Check that the files use MJPEG video in an AVI container.");
                 lv_obj_invalidate(lv_obj_get_screen(status_view));
             }
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
         }
     }
 
@@ -179,13 +178,13 @@ namespace esp_brookesia::apps
         releaseJpegOutputBuffer();
         deinitDisplayBypass();
 
-        bsp_display_lock(-1);
+        esp_lv_adapter_lock(-1);
         if (status_view)
         {
             lv_obj_delete(status_view);
             status_view = nullptr;
         }
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
 
         if (avi_file_list)
         {
@@ -204,7 +203,7 @@ namespace esp_brookesia::apps
     bool VideoPlayer::init()
     {
         ESP_UTILS_LOGD("Init");
-        if (bsp_sdcard_mount() == ESP_OK)
+        if (esp_board_manager_init_device_by_name("fs_sdcard") == ESP_OK)
         {
             sd_mounted = true;
             ESP_UTILS_LOGD("SD card mounted successfully");
@@ -316,15 +315,15 @@ namespace esp_brookesia::apps
         display = lv_display_get_default();
         ESP_RETURN_ON_FALSE(display != nullptr, ESP_ERR_INVALID_STATE, ESP_UTILS_LOG_TAG, "LVGL display is not ready");
 
-        display_panel = bsp_display_get_panel_handle();
+        display_panel = p4_panel();
         ESP_RETURN_ON_FALSE(display_panel != nullptr, ESP_ERR_INVALID_STATE, ESP_UTILS_LOG_TAG, "LCD panel is not ready");
 
         // Reuse the BSP DPI frame buffers directly. LVGL is paused while playback is
         // active, and esp_lv_adapter_dummy_draw_blit swaps these buffers to the panel.
-#if CONFIG_BSP_LCD_DPI_BUFFER_NUMS >= 3
-        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(display_panel, CONFIG_BSP_LCD_DPI_BUFFER_NUMS, &lcd_buffers[0], &lcd_buffers[1], &lcd_buffers[2]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
-#elif CONFIG_BSP_LCD_DPI_BUFFER_NUMS == 2
-        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(display_panel, CONFIG_BSP_LCD_DPI_BUFFER_NUMS, &lcd_buffers[0], &lcd_buffers[1]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
+#if CONFIG_P4_LCD_BUFFERS >= 3
+        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(display_panel, CONFIG_P4_LCD_BUFFERS, &lcd_buffers[0], &lcd_buffers[1], &lcd_buffers[2]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
+#elif CONFIG_P4_LCD_BUFFERS == 2
+        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(display_panel, CONFIG_P4_LCD_BUFFERS, &lcd_buffers[0], &lcd_buffers[1]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
 #else
 #error "VideoPlayer needs at least two LCD frame buffers"
 #endif
@@ -336,17 +335,7 @@ namespace esp_brookesia::apps
             ESP_RETURN_ON_ERROR(ppa_register_client(&ppa_srm_config, &ppa_srm_handle), ESP_UTILS_LOG_TAG, "Register PPA SRM failed");
         }
 
-        bsp_display_cfg_t touch_cfg = {
-            .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),
-            .rotation = ESP_LV_ADAPTER_ROTATE_0,
-            .tear_avoid_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_TRIPLE_PARTIAL,
-            .touch_flags = {
-                .swap_xy = 0,
-                .mirror_x = 0,
-                .mirror_y = 0,
-            },
-        };
-        ESP_RETURN_ON_ERROR(bsp_touch_new(&touch_cfg, &touch_handle), ESP_UTILS_LOG_TAG, "Create touch handle failed");
+        ESP_RETURN_ON_ERROR(p4_touch(&touch_handle), ESP_UTILS_LOG_TAG, "Create touch handle failed");
 
         ESP_RETURN_ON_ERROR(esp_lv_adapter_set_dummy_draw(display, true), ESP_UTILS_LOG_TAG, "Enable dummy draw failed");
         dummy_enabled = true;
@@ -370,7 +359,7 @@ namespace esp_brookesia::apps
         }
 
         if (touch_handle) {
-            esp_lcd_touch_del(touch_handle);
+            // Borrowed from Board Manager. LVGL resumes using the same GT911.
             touch_handle = nullptr;
         }
 
@@ -438,7 +427,7 @@ namespace esp_brookesia::apps
             return;
 
         VideoPlayer *self = static_cast<VideoPlayer *>(arg);
-        int next_buf_idx = (self->current_buf_idx + 1) % CONFIG_BSP_LCD_DPI_BUFFER_NUMS;
+        int next_buf_idx = (self->current_buf_idx + 1) % CONFIG_P4_LCD_BUFFERS;
 
         if (self->initJpegDecoder() != ESP_OK || !self->lcd_buffers[next_buf_idx] || !self->dummy_enabled || !self->ppa_srm_handle)
             return;
@@ -720,10 +709,10 @@ namespace esp_brookesia::apps
             xTaskNotifyGive(self->close_wait_task);
         }
 
-        if (request_close && bsp_display_lock(-1) == ESP_OK)
+        if (request_close && esp_lv_adapter_lock(-1) == ESP_OK)
         {
             self->notifyCoreClosed();
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
         }
         else if (playback_failed)
         {

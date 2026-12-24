@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: CC0-1.0
  */
 
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include "esp_brookesia.hpp"
 #include "boost/thread.hpp"
 #ifdef ESP_UTILS_LOG_TAG
@@ -24,27 +24,20 @@ extern "C" void app_main(void)
     ESP_UTILS_LOGI("Display ESP-Brookesia phone demo");
 
 
-    bsp_display_cfg_t cfg = {
-        .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),
-        .rotation = ESP_LV_ADAPTER_ROTATE_0,
-        .tear_avoid_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_TRIPLE_PARTIAL,
-        .touch_flags = {
-            .swap_xy = 0,
-            .mirror_x = 0,
-            .mirror_y = 0}};
+    esp_lv_adapter_config_t cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG();
 
-    ESP_UTILS_CHECK_NULL_EXIT(bsp_display_start_with_config(&cfg), "Start display failed");
-    ESP_UTILS_CHECK_ERROR_EXIT(bsp_display_backlight_on(), "Turn on display backlight failed");
+    ESP_UTILS_CHECK_NULL_EXIT(p4_lvgl_start(&cfg), "Start display failed");
+    ESP_UTILS_CHECK_ERROR_EXIT(p4_brightness(100), "Turn on display backlight failed");
 
     /* Configure GUI lock */
     LvLock::registerCallbacks([](int timeout_ms)
                               {
-        esp_err_t ret = bsp_display_lock(timeout_ms);
+        esp_err_t ret = esp_lv_adapter_lock(timeout_ms);
         ESP_UTILS_CHECK_FALSE_RETURN(ret == ESP_OK, false, "Lock failed (timeout_ms: %d)", timeout_ms);
 
         return true; }, []()
                               {
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
         return true; });
     /* Create a phone object */
     Phone *phone = new (std::nothrow) Phone();
@@ -52,12 +45,12 @@ extern "C" void app_main(void)
 
     /* Try using a stylesheet that corresponds to the resolution */
     Stylesheet *stylesheet = nullptr;
-    if ((BSP_LCD_H_RES == 1024) && (BSP_LCD_V_RES == 600))
+    if ((P4_LCD_WIDTH == 1024) && (P4_LCD_HEIGHT == 600))
     {
         stylesheet = new (std::nothrow) Stylesheet(STYLESHEET_1024_600_DARK);
         ESP_UTILS_CHECK_NULL_EXIT(stylesheet, "Create stylesheet failed");
     }
-    else if ((BSP_LCD_H_RES == 800) && (BSP_LCD_V_RES == 1280))
+    else if ((P4_LCD_WIDTH == 800) && (P4_LCD_HEIGHT == 1280))
     {
         stylesheet = new (std::nothrow) Stylesheet(STYLESHEET_800_1280_DARK);
         ESP_UTILS_CHECK_NULL_EXIT(stylesheet, "Create stylesheet failed");

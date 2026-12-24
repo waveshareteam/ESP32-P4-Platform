@@ -17,7 +17,7 @@
 #include "driver/i2c_master.h"
 #include "driver/i2s_std.h"
 
-#include "bsp/esp-bsp.h"
+#include "p4_lvgl.h"
 #include "product_support.h"
 
 static const char *TAG = "product_support";
@@ -33,9 +33,6 @@ static audio_player_cb_t audio_idle_callback = NULL;
 static void *audio_idle_cb_user_data = NULL;
 static char audio_file_path[128];
 
-#define PRODUCT_BRIGHTNESS_I2C_ADDR    (0x45)
-#define PRODUCT_BRIGHTNESS_REG         (0x96)
-#define PRODUCT_BRIGHTNESS_DEFAULT     (100)
 
 /**************************************************************************************************
  *
@@ -68,41 +65,7 @@ static void audio_callback(audio_player_cb_ctx_t *ctx)
 
 int product_display_brightness_get(void)
 {
-    uint8_t reg_addr = PRODUCT_BRIGHTNESS_REG;
-    uint8_t data = 0;
-    i2c_master_dev_handle_t dev_handle = NULL;
-    i2c_master_bus_handle_t bus_handle = NULL;
-    i2c_device_config_t i2c_dev_conf = {
-        .scl_speed_hz = 100 * 1000,
-        .device_address = PRODUCT_BRIGHTNESS_I2C_ADDR,
-    };
-
-    esp_err_t ret = bsp_i2c_init();
-    if (ret != ESP_OK) {
-        ESP_LOGW(TAG, "brightness get: init i2c failed, %s", esp_err_to_name(ret));
-        return PRODUCT_BRIGHTNESS_DEFAULT;
-    }
-
-    bus_handle = bsp_i2c_get_handle();
-    if (bus_handle == NULL) {
-        ESP_LOGW(TAG, "brightness get: i2c bus handle is NULL");
-        return PRODUCT_BRIGHTNESS_DEFAULT;
-    }
-
-    ret = i2c_master_bus_add_device(bus_handle, &i2c_dev_conf, &dev_handle);
-    if (ret != ESP_OK) {
-        ESP_LOGW(TAG, "brightness get: add i2c device failed, %s", esp_err_to_name(ret));
-        return PRODUCT_BRIGHTNESS_DEFAULT;
-    }
-
-    ret = i2c_master_transmit_receive(dev_handle, &reg_addr, sizeof(reg_addr), &data, sizeof(data), 50);
-    i2c_master_bus_rm_device(dev_handle);
-    if (ret != ESP_OK) {
-        ESP_LOGW(TAG, "brightness get: read i2c register failed, %s", esp_err_to_name(ret));
-        return PRODUCT_BRIGHTNESS_DEFAULT;
-    }
-
-    return (data * 100 + 127) / 255;
+    return p4_brightness_read();
 }
 
 esp_err_t product_i2s_read(void *audio_buffer, size_t len, size_t *bytes_read, uint32_t timeout_ms)
@@ -211,11 +174,11 @@ esp_err_t product_codec_init(void)
         return ESP_OK;
     }
 
-    play_dev_handle = bsp_audio_codec_speaker_init();
-    assert((play_dev_handle) && "play_dev_handle not initialized");
-
-    record_dev_handle = bsp_audio_codec_microphone_init();
-    assert((record_dev_handle) && "record_dev_handle not initialized");
+#if CONFIG_ESP_BOARD_DEV_AUDIO_CODEC_SUPPORT
+    ESP_RETURN_ON_ERROR(p4_audio_open(&play_dev_handle, &record_dev_handle), TAG, "Open ES8311");
+#else
+    return ESP_ERR_NOT_SUPPORTED;
+#endif
 
     ESP_RETURN_ON_ERROR(product_codec_dev_resume(), TAG, "Configure audio codec failed");
 

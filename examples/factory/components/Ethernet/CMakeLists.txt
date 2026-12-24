@@ -7,7 +7,7 @@ idf_component_register(
     SRCS ${sources}
     INCLUDE_DIRS "."
     REQUIRES brookesia_core
-    PRIV_REQUIRES factory_ui esp32_p4_platform ethernet_init esp_eth esp_event esp_netif
+    PRIV_REQUIRES factory_ui p4_lvgl ethernet_init esp_eth esp_event esp_netif
 )
 
 if(sources)

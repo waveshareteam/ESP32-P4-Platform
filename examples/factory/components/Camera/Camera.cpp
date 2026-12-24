@@ -8,7 +8,6 @@
 #include "lvgl.h"
 #include "esp_brookesia.hpp"
 
-#include "bsp/touch.h"
 #include "esp_lib_utils.h"
 #include "esp_check.h"
 #include "esp_err.h"
@@ -36,11 +35,11 @@ LV_IMG_DECLARE(img_app_camera);
 
 #define ALIGN_UP(num, align) (((num) + ((align) - 1)) & ~((align) - 1))
 
-#if CONFIG_BSP_LCD_COLOR_FORMAT_RGB565
+#if CONFIG_P4_LCD_COLOR_FORMAT_RGB565
 #define CAMERA_VIDEO_FMT V4L2_PIX_FMT_RGB565
 #define CAMERA_PPA_COLOR_MODE PPA_SRM_COLOR_MODE_RGB565
 #define CAMERA_BYTES_PER_PIXEL 2
-#elif CONFIG_BSP_LCD_COLOR_FORMAT_RGB888
+#elif CONFIG_P4_LCD_COLOR_FORMAT_RGB888
 #define CAMERA_VIDEO_FMT V4L2_PIX_FMT_RGB24
 #define CAMERA_PPA_COLOR_MODE PPA_SRM_COLOR_MODE_RGB888
 #define CAMERA_BYTES_PER_PIXEL 3
@@ -52,8 +51,8 @@ LV_IMG_DECLARE(img_app_camera);
 #define CAMERA_FALLBACK_CAPTURE_WIDTH  800
 #define CAMERA_FALLBACK_CAPTURE_HEIGHT 1280
 #else
-#define CAMERA_FALLBACK_CAPTURE_WIDTH  BSP_LCD_H_RES
-#define CAMERA_FALLBACK_CAPTURE_HEIGHT BSP_LCD_V_RES
+#define CAMERA_FALLBACK_CAPTURE_WIDTH  P4_LCD_WIDTH
+#define CAMERA_FALLBACK_CAPTURE_HEIGHT P4_LCD_HEIGHT
 #endif
 
 namespace esp_brookesia::apps
@@ -126,18 +125,18 @@ namespace esp_brookesia::apps
     {
         ESP_UTILS_LOGD("Run");
 
-        bsp_display_lock(-1);
+        esp_lv_adapter_lock(-1);
         lv_obj_clean(lv_scr_act());
         lv_obj_set_style_bg_color(lv_scr_act(), lv_color_black(), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(lv_scr_act(), LV_OPA_COVER, LV_PART_MAIN);
         factory_ui::show_media_status(_status_view, LV_SYMBOL_IMAGE, "Opening camera");
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
 
         if (!startPreview()) {
-            bsp_display_lock(-1);
+            esp_lv_adapter_lock(-1);
             factory_ui::show_media_status(_status_view, LV_SYMBOL_WARNING, "Camera unavailable",
                                           "Could not start camera preview. Reopen Camera to retry.");
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
         }
 
         return true;
@@ -156,12 +155,12 @@ namespace esp_brookesia::apps
         ESP_UTILS_LOGD("Close");
         requestStopPreview();
 
-        bsp_display_lock(-1);
+        esp_lv_adapter_lock(-1);
         if (_status_view) {
             lv_obj_delete(_status_view);
             _status_view = nullptr;
         }
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
         return true;
     }
 
@@ -246,23 +245,7 @@ namespace esp_brookesia::apps
             return ESP_OK;
         }
 
-        esp_video_init_csi_config_t csi_config[] = {
-            {
-                .sccb_config = {
-                    .init_sccb = false,
-                    .i2c_handle = bsp_i2c_get_handle(),
-                    .freq = CONFIG_BSP_I2C_CLK_SPEED_HZ,
-                },
-                .reset_pin = GPIO_NUM_NC,
-                .pwdn_pin = GPIO_NUM_NC,
-            },
-        };
-
-        esp_video_init_config_t cam_config = {
-            .csi = csi_config,
-        };
-
-        esp_err_t ret = esp_video_init(&cam_config);
+        esp_err_t ret = esp_board_manager_init_device_by_name("camera");
         if (ret == ESP_OK || ret == ESP_ERR_INVALID_STATE) {
             _video_driver_initialized = true;
             return ESP_OK;
@@ -306,12 +289,12 @@ namespace esp_brookesia::apps
         // Prefer the panel size when the sensor supports it. Some camera modes are
         // fixed by Kconfig, so fall back to the known native capture mode and adapt
         // the preview to the LCD with PPA.
-        if (!set_capture_format(BSP_LCD_H_RES, BSP_LCD_V_RES)) {
+        if (!set_capture_format(P4_LCD_WIDTH, P4_LCD_HEIGHT)) {
             ESP_LOGW(
                 ESP_UTILS_LOG_TAG,
                 "VIDIOC_S_FMT %" PRIu32 "x%" PRIu32 " failed, trying fallback %" PRIu32 "x%" PRIu32,
-                static_cast<uint32_t>(BSP_LCD_H_RES),
-                static_cast<uint32_t>(BSP_LCD_V_RES),
+                static_cast<uint32_t>(P4_LCD_WIDTH),
+                static_cast<uint32_t>(P4_LCD_HEIGHT),
                 static_cast<uint32_t>(CAMERA_FALLBACK_CAPTURE_WIDTH),
                 static_cast<uint32_t>(CAMERA_FALLBACK_CAPTURE_HEIGHT)
             );
@@ -399,13 +382,13 @@ namespace esp_brookesia::apps
         _display = lv_display_get_default();
         ESP_RETURN_ON_FALSE(_display != nullptr, ESP_ERR_INVALID_STATE, ESP_UTILS_LOG_TAG, "LVGL display is not ready");
 
-        _display_panel = bsp_display_get_panel_handle();
+        _display_panel = p4_panel();
         ESP_RETURN_ON_FALSE(_display_panel != nullptr, ESP_ERR_INVALID_STATE, ESP_UTILS_LOG_TAG, "LCD panel is not ready");
 
-#if CONFIG_BSP_LCD_DPI_BUFFER_NUMS >= 3
-        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(_display_panel, CONFIG_BSP_LCD_DPI_BUFFER_NUMS, &_lcd_buffers[0], &_lcd_buffers[1], &_lcd_buffers[2]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
-#elif CONFIG_BSP_LCD_DPI_BUFFER_NUMS == 2
-        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(_display_panel, CONFIG_BSP_LCD_DPI_BUFFER_NUMS, &_lcd_buffers[0], &_lcd_buffers[1]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
+#if CONFIG_P4_LCD_BUFFERS >= 3
+        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(_display_panel, CONFIG_P4_LCD_BUFFERS, &_lcd_buffers[0], &_lcd_buffers[1], &_lcd_buffers[2]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
+#elif CONFIG_P4_LCD_BUFFERS == 2
+        ESP_RETURN_ON_ERROR(esp_lcd_dpi_panel_get_frame_buffer(_display_panel, CONFIG_P4_LCD_BUFFERS, &_lcd_buffers[0], &_lcd_buffers[1]), ESP_UTILS_LOG_TAG, "Get LCD frame buffers failed");
 #else
 #error "Camera preview needs at least two LCD frame buffers"
 #endif
@@ -417,17 +400,7 @@ namespace esp_brookesia::apps
             ESP_RETURN_ON_ERROR(ppa_register_client(&ppa_srm_config, &_ppa_srm_handle), ESP_UTILS_LOG_TAG, "Register PPA SRM failed");
         }
 
-        bsp_display_cfg_t touch_cfg = {
-            .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),
-            .rotation = ESP_LV_ADAPTER_ROTATE_0,
-            .tear_avoid_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_TRIPLE_PARTIAL,
-            .touch_flags = {
-                .swap_xy = 0,
-                .mirror_x = 0,
-                .mirror_y = 0,
-            },
-        };
-        ESP_RETURN_ON_ERROR(bsp_touch_new(&touch_cfg, &_touch_handle), ESP_UTILS_LOG_TAG, "Create touch handle failed");
+        ESP_RETURN_ON_ERROR(p4_touch(&_touch_handle), ESP_UTILS_LOG_TAG, "Create touch handle failed");
 
         ESP_RETURN_ON_ERROR(esp_lv_adapter_set_dummy_draw(_display, true), ESP_UTILS_LOG_TAG, "Enable dummy draw failed");
         _dummy_enabled = true;
@@ -451,7 +424,7 @@ namespace esp_brookesia::apps
         }
 
         if (_touch_handle) {
-            esp_lcd_touch_del(_touch_handle);
+            // Borrowed from Board Manager. LVGL resumes using the same GT911.
             _touch_handle = nullptr;
         }
 
@@ -512,9 +485,9 @@ namespace esp_brookesia::apps
             return ESP_FAIL;
         }
 
-        uint8_t buffer_index = v4l2_buf.index % CONFIG_BSP_LCD_DPI_BUFFER_NUMS;
-        const uint32_t display_w = BSP_LCD_H_RES;
-        const uint32_t display_h = BSP_LCD_V_RES;
+        uint8_t buffer_index = v4l2_buf.index % CONFIG_P4_LCD_BUFFERS;
+        const uint32_t display_w = P4_LCD_WIDTH;
+        const uint32_t display_h = P4_LCD_HEIGHT;
         CoverCropConfig crop = computeCoverCrop(_camera_width, _camera_height, display_w, display_h);
 
         ppa_srm_oper_config_t srm_config = {};
@@ -612,11 +585,11 @@ namespace esp_brookesia::apps
         }
 
         if (request_close) {
-            if (bsp_display_lock(-1) == ESP_OK) {
+            if (esp_lv_adapter_lock(-1) == ESP_OK) {
                 notifyCoreClosed();
-                bsp_display_unlock();
+                esp_lv_adapter_unlock();
             }
-        } else if (ret != ESP_OK && bsp_display_lock(-1) == ESP_OK) {
+        } else if (ret != ESP_OK && esp_lv_adapter_lock(-1) == ESP_OK) {
             // A hardware or capture error may occur after the preview task starts.
             // The view may already have been closed while this task was unwinding.
             if (_status_view) {
@@ -624,7 +597,7 @@ namespace esp_brookesia::apps
                                               "Check the CSI camera connection, then reopen Camera.");
                 lv_obj_invalidate(lv_obj_get_screen(_status_view));
             }
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
         }
 
         vTaskDelete(NULL);

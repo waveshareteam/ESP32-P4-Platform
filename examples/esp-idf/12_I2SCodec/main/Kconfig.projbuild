@@ -57,9 +57,10 @@ menu "Example Configuration"
             Set voice volume
 
     config EXAMPLE_BSP
-        bool "Enable Board Support Package (BSP) support"
+        bool "Use the standard board audio buses"
         default y if IDF_TARGET_ESP32P4
         default n
         help
-            Use BSP to setup all hardware settings. Specific board must be selected in main/idf_component.yml file.
+            On ESP32-P4 both paths use the selected board's pins. Disable this
+            option for the I2C0/I2S0 profile with 384x MCLK and optional echo.
 endmenu
