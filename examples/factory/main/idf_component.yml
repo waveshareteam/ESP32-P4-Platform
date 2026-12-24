@@ -8,3 +8,15 @@ dependencies:
 
   espressif/esp_hosted:
     version: ">=2.12,<3.0"
+
+  # The P4 assembly in codec 2.6+ and effects 1.4+ requires revision 3.
+  # Narrow XiaozhiApp's ranges only for earlier silicon, until both libraries
+  # provide compatible pre-v3 binaries again.
+  espressif/esp_audio_codec:
+    version: ">=2.4.1,<2.6.0"
+    matches:
+      - if: "$CONFIG{ESP32P4_SELECTS_REV_LESS_V3} == True"
+  espressif/esp_audio_effects:
+    version: ">=1.3.0,<1.4.0"
+    matches:
+      - if: "$CONFIG{ESP32P4_SELECTS_REV_LESS_V3} == True"

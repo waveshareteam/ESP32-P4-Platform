@@ -17,6 +17,7 @@ First-party ESP32-P4 examples use the following constraints:
 | `espressif/esp_lvgl_adapter` | `0.6.4` | LVGL display, touch and task locking |
 | `lvgl/lvgl` | `>=9.3,<9.6` | Examples 14, 16 and Brookesia. Example 18 and the factory UI further constrain this to `9.4.*`. The adapter requires pre-9.6 headers |
 | `espressif/esp_codec_dev` | `^2.0.0-beta4` | Matches the Board Manager audio API. Enabling only the ES8311 backend keeps the original PCM in example 12’s 1 MiB app partition |
+| `espressif/esp_audio_codec` / `espressif/esp_audio_effects` | `^2.4.1` / `^1.3.0` | For pre-v3 factory builds only, cap these at `<2.6.0` and `<1.4.0` respectively. Newer P4 assembly requires revision 3.0 or later |
 | `esp_new_jpeg` | `1.0.2` | Exact JPEG helper version in example 17, avoiding an unbounded major-version change |
 | `esp_video` | `>=2.2,<3.0` | Compatible 2.x API used by examples 16 and 17 and the factory camera |
 | `chmorgan/esp-audio-player` | `^1.1.0` | Factory audio and the LVGL demo: declares the split I2S driver dependency required by IDF 6 |

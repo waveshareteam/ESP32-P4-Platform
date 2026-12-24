@@ -16,6 +16,7 @@
 | `espressif/esp_lvgl_adapter` | `0.6.4` | 负责 LVGL 显示、触摸和任务锁 |
 | `lvgl/lvgl` | `>=9.3,<9.6` | 示例 14、16 和 Brookesia 工程。示例 18 和出厂界面进一步限定为 `9.4.*`。适配器仍依赖 9.6 之前的头文件 |
 | `espressif/esp_codec_dev` | `^2.0.0-beta4` | 与 Board Manager 的音频接口匹配，只启用 ES8311，示例 12 保留原 PCM 和 1 MiB 应用分区 |
+| `espressif/esp_audio_codec` / `espressif/esp_audio_effects` | `^2.4.1` / `^1.3.0` | 出厂工程仅在 pre-v3 芯片上分别限定为 `<2.6.0` 和 `<1.4.0`。更新版本的 P4 汇编要求芯片修订版至少为 3.0 |
 | `esp_new_jpeg` | `1.0.2` | 示例 17 使用的精确 JPEG helper 版本，避免无边界 major 升级 |
 | `esp_video` | `>=2.2,<3.0` | 示例 16、17 和出厂摄像头使用的兼容 2.x API |
 | `chmorgan/esp-audio-player` | `^1.1.0` | 出厂音频与 LVGL 示例：该版本系列声明了 IDF 6 所需的独立 I2S 驱动依赖 |
